@@ -5,7 +5,6 @@ import {
   User,
   CreditCard,
   History,
-  Settings,
   Gift,
   Users,
   Mail,
@@ -17,7 +16,13 @@ import {
   TrendingUp,
   Receipt,
   LogOut,
-  type LucideIcon,
+  MessageCircle,
+  ChevronDown,
+  Copy,
+  Shield,
+  Send,
+  Loader2,
+  CheckCircle2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { brl } from "@/lib/format";
@@ -27,10 +32,11 @@ import {
   gerarCobrancaMensalidade,
   consultarStatusPagamento,
 } from "@/lib/api/associado-mensalidades";
+import { enviarManifestacao } from "@/lib/api/ouvidoria";
 import type { Mensalidade } from "@/lib/mock-data";
+import { cn } from "@/lib/utils";
 import { ReciboModal } from "@/components/socio/ReciboModal";
 import {
-  ProfileCard,
   InfoTile,
   StatCard,
   SectionTitle,
@@ -46,11 +52,10 @@ export const Route = createFileRoute("/associado/painel")({
 
 const menuItems = [
   { id: "painel", label: "Painel", icon: User },
-  { id: "pagamentos", label: "Pagamentos", icon: CreditCard },
+  { id: "cotas", label: "Cotas", icon: CreditCard },
   { id: "historico", label: "Histórico", icon: History },
   { id: "beneficios", label: "Benefícios", icon: Gift },
-  { id: "comunidade", label: "Comunidade", icon: Users },
-  { id: "dados", label: "Dados", icon: Settings },
+  { id: "ouvidoria", label: "Ouvidoria", icon: MessageCircle },
 ];
 
 // referência compartilhada para refresh da lista após pagamento PIX
@@ -126,12 +131,12 @@ function PainelAssociado() {
     .join("");
 
   return (
-    <div className="flex min-h-screen flex-col bg-gray-50/50">
+    <div className="flex min-h-[100dvh] flex-col bg-[#F4F6F9]">
       <div className="lg:hidden">
-        <AppHeader nome={associado.nome} onLogout={handleLogout} />
+        <AppHeader nome={associado.nome} status={associado.status} onLogout={handleLogout} />
       </div>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-28 pt-4 sm:px-6 lg:px-8 lg:pb-10 lg:pt-6 overflow-x-hidden">
+      <main className="mx-auto w-full max-w-7xl flex-1 overflow-x-hidden px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 lg:px-8 lg:pb-10 lg:pt-6">
         <div className="grid gap-6 lg:grid-cols-4">
           <aside className="hidden lg:block lg:col-span-1">
             <div className="sticky top-24 space-y-4">
@@ -187,11 +192,10 @@ function PainelAssociado() {
 
           <div className="min-w-0 lg:col-span-3">
             {tab === "painel" && <PainelTab associado={associado} />}
-            {tab === "pagamentos" && <PagamentosTab onRecibo={setReciboMensalidade} />}
+            {tab === "cotas" && <CotasTab onRecibo={setReciboMensalidade} />}
             {tab === "historico" && <HistoricoTab onRecibo={setReciboMensalidade} />}
-            {tab === "dados" && <DadosTab associado={associado} />}
             {tab === "beneficios" && <BeneficiosTab />}
-            {tab === "comunidade" && <ComunidadeTab />}
+            {tab === "ouvidoria" && <OuvidoriaTab associado={associado} />}
           </div>
         </div>
       </main>
@@ -296,57 +300,63 @@ function PainelTab({ associado }: { associado: AssociadoData }) {
   const infoTiles = [
     { icon: Mail, label: "E-mail", value: associado.email },
     { icon: Phone, label: "Telefone", value: associado.telefone },
-    { icon: User, label: "CPF", value: associado.cpf },
+    { icon: CreditCard, label: "CPF", value: associado.cpf },
   ];
 
   return (
-    <div className="space-y-6">
-      <ProfileCard nome={associado.nome} status={associado.status} />
-
-      <div className="grid grid-cols-2 gap-3">
-        {infoTiles.map((t) => (
-          <InfoTile key={t.label} icon={t.icon} label={t.label} value={t.value} />
-        ))}
+    <div className="space-y-5">
+      <div>
+        <SectionTitle title="Seus dados" subtitle="Informações do cadastro do responsável" />
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          {infoTiles.map((t) => (
+            <InfoTile key={t.label} icon={t.icon} label={t.label} value={t.value} />
+          ))}
+        </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard
-          label="Total pago"
-          value={brl(stats.pagoValor)}
-          icon={CheckCheck}
-          tone="emerald"
-        />
-        <StatCard
-          label="Pendentes"
-          value={String(stats.pendentes.length)}
-          sub={
-            stats.pendentes.length
-              ? brl(stats.pendentes.reduce((a, m) => a + m.valor, 0))
-              : undefined
-          }
-          icon={Clock}
-          tone="amber"
-        />
-        <StatCard
-          label="Vencidas"
-          value={String(stats.vencidas.length)}
-          sub={
-            stats.vencidas.length ? brl(stats.vencidas.reduce((a, m) => a + m.valor, 0)) : undefined
-          }
-          icon={AlertTriangle}
-          tone="red"
-        />
-        <StatCard
-          label="Pagas"
-          value={String(stats.pagas.length)}
-          sub={
-            mensalidades.length > 0
-              ? `${Math.round((stats.pagas.length / mensalidades.length) * 100)}%`
-              : undefined
-          }
-          icon={TrendingUp}
-          tone="blue"
-        />
+      <div>
+        <SectionTitle title="Dashboard de cotas" subtitle="Resumo do ano letivo" />
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          <StatCard
+            label="Total pago"
+            value={brl(stats.pagoValor)}
+            icon={CheckCheck}
+            tone="emerald"
+          />
+          <StatCard
+            label="Pendentes"
+            value={String(stats.pendentes.length)}
+            sub={
+              stats.pendentes.length
+                ? brl(stats.pendentes.reduce((a, m) => a + m.valor, 0))
+                : undefined
+            }
+            icon={Clock}
+            tone="amber"
+          />
+          <StatCard
+            label="Vencidas"
+            value={String(stats.vencidas.length)}
+            sub={
+              stats.vencidas.length
+                ? brl(stats.vencidas.reduce((a, m) => a + m.valor, 0))
+                : undefined
+            }
+            icon={AlertTriangle}
+            tone="red"
+          />
+          <StatCard
+            label="Pagas"
+            value={String(stats.pagas.length)}
+            sub={
+              mensalidades.length > 0
+                ? `${Math.round((stats.pagas.length / mensalidades.length) * 100)}%`
+                : undefined
+            }
+            icon={TrendingUp}
+            tone="blue"
+          />
+        </div>
       </div>
 
       <PixSheet
@@ -360,7 +370,7 @@ function PainelTab({ associado }: { associado: AssociadoData }) {
   );
 }
 
-function PagamentosTab({ onRecibo }: { onRecibo: (m: Mensalidade) => void }) {
+function CotasTab({ onRecibo }: { onRecibo: (m: Mensalidade) => void }) {
   const [mensalidades, setMensalidades] = useState<Mensalidade[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("todas");
@@ -430,7 +440,7 @@ function PagamentosTab({ onRecibo }: { onRecibo: (m: Mensalidade) => void }) {
       </div>
 
       <div>
-        <SectionTitle title="Mensalidades" subtitle="Toque em pagar para gerar o PIX" />
+        <SectionTitle title="Minhas cotas" subtitle="Toque em pagar para gerar o PIX" />
         <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1">
           {filters.map((f) => (
             <button
@@ -485,6 +495,7 @@ function PagamentosTab({ onRecibo }: { onRecibo: (m: Mensalidade) => void }) {
 function HistoricoTab({ onRecibo }: { onRecibo: (m: Mensalidade) => void }) {
   const [mensalidades, setMensalidades] = useState<Mensalidade[]>([]);
   const [loading, setLoading] = useState(true);
+  const [openYear, setOpenYear] = useState<string | null>(null);
 
   useEffect(() => {
     fetchAssociadoMensalidades()
@@ -531,80 +542,55 @@ function HistoricoTab({ onRecibo }: { onRecibo: (m: Mensalidade) => void }) {
       ) : (
         years.map((year) => {
           const ms = groupedByYear[year];
-          const totalPago = ms.filter((m) => m.status === "pago").reduce((a, m) => a + m.valor, 0);
-          const totalGeral = ms.reduce((a, m) => a + m.valor, 0);
+          const totalPago = ms.reduce((a, m) => a + m.valor, 0);
+          const isOpen = openYear === year;
           return (
             <div
               key={year}
               className="overflow-hidden rounded-3xl border border-black/[0.04] bg-white shadow-[0_8px_24px_-12px_rgba(0,0,0,0.12)]"
             >
-              <div className="flex items-center justify-between px-4 py-3.5">
-                <div className="flex items-center gap-3">
-                  <div className="grid size-10 place-items-center rounded-2xl bg-brand-light">
+              <button
+                type="button"
+                onClick={() => setOpenYear(isOpen ? null : year)}
+                aria-expanded={isOpen}
+                className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-gray-50/70"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="grid size-10 shrink-0 place-items-center rounded-2xl bg-brand-light">
                     <Calendar className="size-5 text-brand" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <h4 className="text-base font-bold text-gray-900">{year}</h4>
-                    <p className="text-[11px] text-gray-400">{ms.length} mensalidades</p>
+                    <p className="text-[11px] text-gray-400">{ms.length} mensalidades pagas</p>
                   </div>
                 </div>
-                <div className="text-right">
-                  <p className="text-sm font-bold text-gray-900">{brl(totalPago)}</p>
-                  <p className="text-[11px] text-gray-400">de {brl(totalGeral)}</p>
+                <div className="flex shrink-0 items-center gap-3">
+                  <div className="text-right">
+                    <p className="text-sm font-bold text-gray-900">{brl(totalPago)}</p>
+                    <p className="text-[11px] text-gray-400">total pago</p>
+                  </div>
+                  <ChevronDown
+                    className={cn(
+                      "size-5 text-gray-400 transition-transform duration-300",
+                      isOpen && "rotate-180",
+                    )}
+                  />
                 </div>
-              </div>
-              {totalGeral > 0 && (
-                <div className="px-4 pb-3">
-                  <div className="h-1.5 overflow-hidden rounded-full bg-gray-100">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-brand to-brand-dark transition-all duration-700"
-                      style={{ width: `${Math.round((totalPago / totalGeral) * 100)}%` }}
-                    />
+              </button>
+
+              {isOpen && (
+                <div className="border-t border-gray-50 animate-fade-in">
+                  <div className="divide-y divide-gray-50">
+                    {ms.map((m) => (
+                      <MensalidadeRow key={m.id} m={m} onRecibo={onRecibo} />
+                    ))}
                   </div>
                 </div>
               )}
-              <div className="divide-y divide-gray-50">
-                {ms.map((m) => (
-                  <MensalidadeRow key={m.id} m={m} onRecibo={onRecibo} />
-                ))}
-              </div>
             </div>
           );
         })
       )}
-    </div>
-  );
-}
-
-function DadosTab({ associado }: { associado: AssociadoData }) {
-  const fields = [
-    { label: "Nome completo", value: associado.nome, icon: User },
-    { label: "E-mail", value: associado.email, icon: Mail },
-    { label: "Telefone", value: associado.telefone, icon: Phone },
-    { label: "CPF", value: associado.cpf, icon: User },
-  ] as const;
-
-  return (
-    <div className="space-y-6">
-      <SectionTitle title="Dados cadastrais" subtitle="Gerencie suas informações pessoais" />
-      <div className="space-y-3">
-        {fields.map((f) => (
-          <div
-            key={f.label}
-            className="flex items-center gap-3 rounded-3xl border border-black/[0.04] bg-white p-4 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.12)]"
-          >
-            <div className="grid size-10 shrink-0 place-items-center rounded-2xl bg-brand-light">
-              <f.icon className="size-5 text-brand" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-medium uppercase tracking-wide text-gray-400">
-                {f.label}
-              </p>
-              <p className="truncate text-sm font-semibold text-gray-900">{f.value}</p>
-            </div>
-          </div>
-        ))}
-      </div>
     </div>
   );
 }
@@ -648,16 +634,163 @@ function BeneficiosTab() {
   );
 }
 
-function ComunidadeTab() {
-  return (
-    <div className="space-y-6">
-      <SectionTitle title="Comunidade" subtitle="Conecte-se com outros associados" />
-      <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-gray-200 bg-white py-20 text-center">
-        <div className="mb-4 grid size-16 place-items-center rounded-full bg-gray-100">
-          <Users className="size-8 text-gray-300" />
+function OuvidoriaTab({ associado }: { associado: AssociadoData }) {
+  const [tipo, setTipo] = useState("sugestao");
+  const [mensagem, setMensagem] = useState("");
+  const [anonimo, setAnonimo] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [protocolo, setProtocolo] = useState<string | null>(null);
+
+  const copiarProtocolo = () => {
+    if (!protocolo) return;
+    navigator.clipboard.writeText(protocolo);
+    toast.success("Protocolo copiado!");
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (mensagem.trim().length < 10) {
+      toast.error("Descreva sua manifestação com pelo menos 10 caracteres.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await enviarManifestacao({
+        nome: anonimo ? undefined : associado.nome,
+        email: anonimo ? undefined : associado.email,
+        tipo,
+        mensagem: mensagem.trim(),
+        anonimo,
+      });
+      setProtocolo(res.protocolo);
+      toast.success(res.message);
+    } catch {
+      toast.error("Erro ao enviar manifestação. Tente novamente.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (protocolo) {
+    return (
+      <div className="space-y-5">
+        <SectionTitle title="Ouvidoria" subtitle="Canal sigiloso da associação" />
+        <div className="rounded-3xl border border-black/[0.04] bg-white p-6 text-center shadow-[0_8px_24px_-12px_rgba(0,0,0,0.12)] animate-fade-up">
+          <div className="mx-auto mb-3 grid size-14 place-items-center rounded-full bg-emerald-50">
+            <CheckCircle2 className="size-7 text-emerald-500" />
+          </div>
+          <h3 className="text-base font-bold text-gray-900">Manifestação enviada</h3>
+          <p className="mt-1 text-xs text-gray-400">
+            Guarde o protocolo para acompanhar o atendimento.
+          </p>
+
+          <div className="mt-4 flex items-center justify-center gap-2 rounded-2xl bg-gray-50 p-3">
+            <span className="font-mono text-base font-bold text-brand">{protocolo}</span>
+            <button
+              type="button"
+              onClick={copiarProtocolo}
+              aria-label="Copiar protocolo"
+              className="grid size-8 place-items-center rounded-xl bg-white text-brand shadow-sm active:scale-90"
+            >
+              <Copy className="size-4" />
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setProtocolo(null);
+              setMensagem("");
+            }}
+            className="mt-5 h-11 w-full rounded-2xl bg-brand text-sm font-semibold text-white shadow-[0_10px_24px_-12px_var(--color-brand)] transition-colors hover:brightness-110 active:scale-[0.99]"
+          >
+            Enviar outra manifestação
+          </button>
         </div>
-        <p className="text-sm font-semibold text-gray-500">Em breve</p>
-        <p className="mt-1 text-xs text-gray-400">O espaço da comunidade está sendo preparado</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-5">
+      <SectionTitle title="Ouvidoria" subtitle="Sua mensagem chega direto à associação" />
+      <form
+        onSubmit={handleSubmit}
+        className="space-y-4 rounded-3xl border border-black/[0.04] bg-white p-4 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.12)]"
+      >
+        <div className="space-y-1.5">
+          <label htmlFor="ouvidoria-tipo" className="text-xs font-semibold text-gray-500">
+            Tipo de manifestação
+          </label>
+          <select
+            id="ouvidoria-tipo"
+            value={tipo}
+            onChange={(e) => setTipo(e.target.value)}
+            className="h-11 w-full rounded-2xl border border-gray-200 bg-white px-3 text-sm text-gray-900 outline-none transition-colors focus:border-brand focus:ring-4 focus:ring-brand/10"
+          >
+            <option value="sugestao">Sugestão</option>
+            <option value="reclamacao">Reclamação</option>
+            <option value="denuncia">Denúncia</option>
+            <option value="elogio">Elogio</option>
+            <option value="outro">Outro</option>
+          </select>
+        </div>
+
+        <div className="space-y-1.5">
+          <label htmlFor="ouvidoria-mensagem" className="text-xs font-semibold text-gray-500">
+            Mensagem
+          </label>
+          <textarea
+            id="ouvidoria-mensagem"
+            rows={5}
+            maxLength={2000}
+            value={mensagem}
+            onChange={(e) => setMensagem(e.target.value)}
+            placeholder="Descreva sua manifestação em detalhes..."
+            className="w-full resize-none rounded-2xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition-colors placeholder:text-gray-400 focus:border-brand focus:ring-4 focus:ring-brand/10"
+          />
+        </div>
+
+        <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-gray-50 p-3">
+          <input
+            type="checkbox"
+            checked={anonimo}
+            onChange={(e) => setAnonimo(e.target.checked)}
+            className="mt-0.5 size-4 rounded border-gray-300 accent-[#D62828]"
+          />
+          <div>
+            <span className="text-sm font-medium text-gray-700">Enviar anonimamente</span>
+            <p className="text-[11px] text-gray-400">Seus dados não serão identificados</p>
+          </div>
+        </label>
+
+        {!anonimo && (
+          <p className="text-[11px] text-gray-400">
+            Enviado como {associado.nome} · {associado.email}
+          </p>
+        )}
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-brand text-sm font-semibold text-white shadow-[0_10px_24px_-12px_var(--color-brand)] transition-colors hover:brightness-110 active:scale-[0.99] disabled:opacity-60"
+        >
+          {loading ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
+          {loading ? "Enviando..." : "Enviar manifestação"}
+        </button>
+      </form>
+
+      <div className="flex items-start gap-3 rounded-3xl border border-black/[0.04] bg-white p-4 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.12)]">
+        <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-light text-brand">
+          <Shield className="size-4" />
+        </div>
+        <div>
+          <h4 className="text-sm font-bold text-gray-900">Sigilo garantido</h4>
+          <p className="mt-0.5 text-[11px] leading-relaxed text-gray-500">
+            Suas informações são tratadas com sigilo pela equipe da associação.
+          </p>
+        </div>
       </div>
     </div>
   );

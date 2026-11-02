@@ -37,7 +37,8 @@ export function PixSheet({
         className="absolute inset-0 bg-black/50 backdrop-blur-sm animate-fade-in"
         onClick={onClose}
       />
-      <div className="relative w-full max-w-sm animate-pop-in rounded-t-3xl bg-white p-6 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.4)] sm:rounded-3xl">
+      <div className="relative w-full max-w-sm animate-pop-in rounded-t-3xl bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-[0_24px_60px_-12px_rgba(0,0,0,0.4)] sm:rounded-3xl">
+        <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-gray-200 sm:hidden" />
         <button
           onClick={onClose}
           aria-label="Fechar"
@@ -75,19 +76,18 @@ export function PixSheet({
             )}
 
             {qrCode && (
-              <button
-                onClick={copy}
-                className="flex w-full items-center justify-between gap-2 rounded-2xl bg-gray-50 p-3 text-left transition-colors hover:bg-gray-100 active:scale-[0.99]"
-              >
-                <span className="truncate font-mono text-[11px] text-gray-500">{qrCode}</span>
-                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white text-brand shadow-sm">
-                  {copied ? (
-                    <CheckCircle2 className="size-4 text-emerald-500" />
-                  ) : (
-                    <Copy className="size-4" />
-                  )}
-                </span>
-              </button>
+              <>
+                <button
+                  onClick={copy}
+                  className="mt-1 inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand text-sm font-semibold text-white shadow-[0_10px_24px_-12px_var(--color-brand)] transition-colors hover:brightness-110 active:scale-[0.99]"
+                >
+                  {copied ? <CheckCircle2 className="size-4" /> : <Copy className="size-4" />}
+                  {copied ? "Código copiado!" : "Copiar Código PIX"}
+                </button>
+                <p className="mt-2 truncate text-center font-mono text-[10px] text-gray-400">
+                  {qrCode}
+                </p>
+              </>
             )}
 
             <div className="mt-5 flex items-center justify-center gap-2 text-xs text-gray-400">
