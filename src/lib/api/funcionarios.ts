@@ -21,6 +21,7 @@ export interface FuncionarioPayload {
   telefone?: string;
   role: FuncionarioRole;
   password?: string;
+  must_change_password?: boolean;
 }
 
 export async function fetchFuncionarios(): Promise<Funcionario[]> {

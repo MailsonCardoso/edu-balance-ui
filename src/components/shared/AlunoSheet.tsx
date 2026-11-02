@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useForm, Controller } from "react-hook-form";
+import { useForm, Controller, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Save, X } from "lucide-react";
@@ -148,11 +148,12 @@ export function AlunoSheet({
     clearErrors,
     reset,
   } = useForm<FormData>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(schema) as unknown as Resolver<FormData>,
     values: isCreate
       ? undefined
       : {
           ...current,
+          sexo: current.sexo === "feminino" ? "feminino" : "masculino",
           cpf: current.cpf ? maskCPF(current.cpf) : "",
           cpfResponsavel: current.cpfResponsavel ? maskCPF(current.cpfResponsavel) : "",
           valorMensalidade: current.valorMensalidade ?? 0,

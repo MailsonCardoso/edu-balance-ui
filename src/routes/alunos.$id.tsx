@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useForm, Controller } from "react-hook-form";
+import { useForm, Controller, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { ArrowLeft, Loader2, Pencil, Save, Trash2, X } from "lucide-react";
@@ -118,10 +118,11 @@ function AlunoDetalhe() {
     clearErrors,
     reset,
   } = useForm<FormData>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(schema) as unknown as Resolver<FormData>,
     values: aluno
       ? {
           ...aluno,
+          sexo: aluno.sexo === "feminino" ? "feminino" : "masculino",
           cpf: aluno.cpf ? maskCPF(aluno.cpf) : "",
           cpfResponsavel: aluno.cpfResponsavel ? maskCPF(aluno.cpfResponsavel) : "",
           dataNascimento: aluno.dataNascimento?.includes("/")
@@ -565,7 +566,7 @@ function AlunoDetalhe() {
               )}
             </Field>
             <Field label="Situação financeira">
-              <StatusBadge status={aluno.situacao} />
+              <StatusBadge status={aluno.situacao ?? "em_dia"} />
             </Field>
             <Field label="Valor mensalidade (R$)" error={errors.valorMensalidade?.message}>
               {editing ? (

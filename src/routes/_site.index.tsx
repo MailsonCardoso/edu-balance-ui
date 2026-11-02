@@ -1,18 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import {
-  ArrowRight,
-  FileText,
-} from "lucide-react";
+import { ArrowRight, FileText } from "lucide-react";
 import { fetchNoticiasPublicas } from "@/lib/api/noticias";
 import { imageUrl } from "@/lib/format";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/_site/")({
   component: SiteHome,
@@ -33,31 +25,45 @@ const slides = [
   },
 ];
 
-const fallbackNews = [
+interface NewsItem {
+  id?: number;
+  title: string;
+  summary: string | null;
+  content?: string | null;
+  published_at: string | null;
+  image: string | null;
+  category: string;
+}
+
+const fallbackNews: NewsItem[] = [
   {
     title: "Nova diretoria toma posse e inicia processo de regularização",
-    summary: "A nova gestão da APA CMCB XII iniciou os trabalhos com foco em transparência, reconstrução institucional e regularização documental.",
+    summary:
+      "A nova gestão da APA CMCB XII iniciou os trabalhos com foco em transparência, reconstrução institucional e regularização documental.",
     published_at: "10 Jun 2026",
     image: null,
     category: "Comunicados",
   },
   {
     title: "Prestação de contas do primeiro trimestre disponível",
-    summary: "Balancete referente ao período de janeiro a março já está disponível no Portal da Transparência para consulta dos associados.",
+    summary:
+      "Balancete referente ao período de janeiro a março já está disponível no Portal da Transparência para consulta dos associados.",
     published_at: "05 Jun 2026",
     image: null,
     category: "Transparência",
   },
   {
     title: "Assembleia Geral convocada para o dia 30 de julho",
-    summary: "Edital de convocação foi publicado. Pauta inclui eleição da diretoria definitiva e aprovação do estatuto.",
+    summary:
+      "Edital de convocação foi publicado. Pauta inclui eleição da diretoria definitiva e aprovação do estatuto.",
     published_at: "01 Jun 2026",
     image: null,
     category: "Eventos",
   },
   {
     title: "Campanha de regularização de associados",
-    summary: "Associados com contribuições pendentes podem regularizar sua situação com condições especiais até o fim do mês.",
+    summary:
+      "Associados com contribuições pendentes podem regularizar sua situação com condições especiais até o fim do mês.",
     published_at: "28 Mai 2026",
     image: null,
     category: "Comunicados",
@@ -66,7 +72,7 @@ const fallbackNews = [
 
 function SiteHome() {
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [selectedNews, setSelectedNews] = useState<typeof fallbackNews[0] | null>(null);
+  const [selectedNews, setSelectedNews] = useState<NewsItem | null>(null);
 
   const { data: apiNews } = useQuery({
     queryKey: ["noticias-publicas"],
@@ -74,7 +80,7 @@ function SiteHome() {
     staleTime: 60000,
   });
 
-  const news = apiNews && apiNews.length > 0 ? apiNews.slice(0, 4) : fallbackNews;
+  const news: NewsItem[] = apiNews && apiNews.length > 0 ? apiNews.slice(0, 4) : fallbackNews;
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -101,15 +107,15 @@ function SiteHome() {
                   <div
                     key={i}
                     className={`transition-all duration-700 ${
-                      i === currentSlide ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 absolute inset-0"
+                      i === currentSlide
+                        ? "opacity-100 translate-y-0"
+                        : "opacity-0 translate-y-4 absolute inset-0"
                     }`}
                   >
                     <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight">
                       {slide.title}
                     </h1>
-                    <p className="mt-4 text-lg text-white/70 max-w-lg">
-                      {slide.subtitle}
-                    </p>
+                    <p className="mt-4 text-lg text-white/70 max-w-lg">{slide.subtitle}</p>
                   </div>
                 ))}
               </div>
@@ -120,7 +126,9 @@ function SiteHome() {
                     key={i}
                     onClick={() => setCurrentSlide(i)}
                     className={`h-1.5 rounded-full transition-all ${
-                      i === currentSlide ? "w-8 bg-emerald-400" : "w-2 bg-white/30 hover:bg-white/50"
+                      i === currentSlide
+                        ? "w-8 bg-emerald-400"
+                        : "w-2 bg-white/30 hover:bg-white/50"
                     }`}
                   />
                 ))}
@@ -164,7 +172,11 @@ function SiteHome() {
               >
                 <div className="w-full aspect-square bg-gradient-to-br from-[#D62828]/5 to-gray-100 flex items-center justify-center overflow-hidden">
                   {item.image ? (
-                    <img src={imageUrl(item.image)} alt={item.title} className="h-full w-full object-cover" />
+                    <img
+                      src={imageUrl(item.image)}
+                      alt={item.title}
+                      className="h-full w-full object-cover"
+                    />
                   ) : (
                     <FileText className="size-10 text-[#D62828]/20" />
                   )}
@@ -179,7 +191,9 @@ function SiteHome() {
                   <h3 className="font-semibold text-gray-900 text-base leading-snug mb-2 line-clamp-2 group-hover:text-[#D62828] transition-colors">
                     {item.title}
                   </h3>
-                  <p className="text-sm text-gray-500 leading-relaxed line-clamp-2">{item.summary ?? item.content}</p>
+                  <p className="text-sm text-gray-500 leading-relaxed line-clamp-2">
+                    {item.summary ?? item.content}
+                  </p>
                 </div>
               </div>
             ))}
@@ -198,11 +212,10 @@ function SiteHome() {
 
       <section className="py-12 lg:py-16 bg-gradient-to-br from-[#D62828] to-[#D62828]/95 text-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-2xl lg:text-3xl font-bold">
-            Ainda não é sócio?
-          </h2>
+          <h2 className="text-2xl lg:text-3xl font-bold">Ainda não é sócio?</h2>
           <p className="mt-4 text-white/70 max-w-2xl mx-auto text-lg">
-            Regularize sua situação e fortaleça a educação do seu filho. Sua participação faz a diferença.
+            Regularize sua situação e fortaleça a educação do seu filho. Sua participação faz a
+            diferença.
           </p>
           <div className="flex flex-wrap justify-center gap-3 mt-8">
             <Link
@@ -221,14 +234,17 @@ function SiteHome() {
         </div>
       </section>
 
-      <Dialog open={!!selectedNews} onOpenChange={(open) => { if (!open) setSelectedNews(null); }}>
+      <Dialog
+        open={!!selectedNews}
+        onOpenChange={(open) => {
+          if (!open) setSelectedNews(null);
+        }}
+      >
         <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
           {selectedNews && (
             <>
               <DialogHeader>
-                <DialogTitle className="text-xl leading-snug">
-                  {selectedNews.title}
-                </DialogTitle>
+                <DialogTitle className="text-xl leading-snug">{selectedNews.title}</DialogTitle>
                 <div className="flex items-center gap-2 mt-2">
                   <span className="text-[10px] font-medium uppercase tracking-wider text-[#D62828] bg-[#D62828]/5 px-2 py-0.5 rounded">
                     {selectedNews.category}
@@ -250,9 +266,7 @@ function SiteHome() {
                   {selectedNews.content}
                 </div>
               ) : selectedNews.summary ? (
-                <div className="text-sm text-gray-700 leading-relaxed">
-                  {selectedNews.summary}
-                </div>
+                <div className="text-sm text-gray-700 leading-relaxed">{selectedNews.summary}</div>
               ) : null}
             </>
           )}

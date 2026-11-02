@@ -44,7 +44,9 @@ function Inadimplentes() {
   }, [carregar]);
 
   useEffect(() => {
-    const onVisible = () => { if (!document.hidden) carregar(); };
+    const onVisible = () => {
+      if (!document.hidden) carregar();
+    };
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [carregar]);
@@ -69,7 +71,10 @@ function Inadimplentes() {
     for (const m of mensalidades) {
       if (m.status !== "pendente" && m.status !== "atrasado") continue;
       const venc = new Date(m.dataVencimento.split("/").reverse().join("-"));
-      const atraso = Math.max(0, Math.floor((hoje.getTime() - venc.getTime()) / (1000 * 60 * 60 * 24)));
+      const atraso = Math.max(
+        0,
+        Math.floor((hoje.getTime() - venc.getTime()) / (1000 * 60 * 60 * 24)),
+      );
       const existente = mapa.get(m.alunoId);
       if (existente) {
         existente.parcelas += 1;
@@ -178,7 +183,7 @@ function Inadimplentes() {
                       <td className="px-4 py-3 text-muted-foreground">{a.responsavel}</td>
                       <td className="px-4 py-3">{a.turma}</td>
                       <td className="px-4 py-3">
-                        <StatusBadge status={a.situacao} />
+                        <StatusBadge status={a.situacao ?? "inadimplente"} />
                       </td>
                       <td className="px-4 py-3 text-center">
                         {det ? (
@@ -198,8 +203,13 @@ function Inadimplentes() {
                       <td className="px-4 py-3">
                         <button
                           onClick={() => {
-                            const phone = a.telefoneResponsavel?.replace(/\D/g, "") || a.telefone?.replace(/\D/g, "");
-                            if (!phone) { toast.error("Telefone não encontrado"); return; }
+                            const phone =
+                              a.telefoneResponsavel?.replace(/\D/g, "") ||
+                              a.telefone?.replace(/\D/g, "");
+                            if (!phone) {
+                              toast.error("Telefone não encontrado");
+                              return;
+                            }
                             const msg = encodeURIComponent(
                               `Olá! ${a.responsavel || "Responsável"}\n\nLembramos que você possui ${det?.parcelas || 0} fatura(s) em aberto referente ao ${a.sexo === "feminino" ? "aluna" : "aluno"} ${a.nome}, totalizando ${det ? brl(det.total) : "—"}, abaixo o resumo. Caso já tenha pago, desconsidere esta mensagem.\n\nResumo:\n• Mensalidade(s) em aberto: ${det?.parcelas || 0}\n• Valor total: ${det ? brl(det.total) : "—"}\n• Maior atraso: ${det?.maiorAtraso || 0} dias\n\nQualquer dúvida, estamos à disposição!\n\nAtenciosamente,\nAssociação de pais e amigos do CMCBXII`,
                             );
@@ -219,7 +229,6 @@ function Inadimplentes() {
           )}
         </div>
       </div>
-
     </>
   );
 }

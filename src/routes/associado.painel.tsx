@@ -162,7 +162,9 @@ function PainelAssociado() {
                       key={item.id}
                       onClick={() => setTab(item.id)}
                       className={`flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition-all ${
-                        isActive ? "bg-brand text-white shadow-sm" : "text-gray-600 hover:bg-gray-50"
+                        isActive
+                          ? "bg-brand text-white shadow-sm"
+                          : "text-gray-600 hover:bg-gray-50"
                       }`}
                     >
                       <Icon className="size-4 shrink-0" />
@@ -197,10 +199,7 @@ function PainelAssociado() {
       <FloatingTabBar items={menuItems} active={tab} onChange={setTab} />
 
       {reciboMensalidade && (
-        <ReciboModal
-          mensalidade={reciboMensalidade}
-          onClose={() => setReciboMensalidade(null)}
-        />
+        <ReciboModal mensalidade={reciboMensalidade} onClose={() => setReciboMensalidade(null)} />
       )}
     </div>
   );
@@ -341,7 +340,7 @@ function PainelTab({ associado }: { associado: AssociadoData }) {
           label="Pagas"
           value={String(stats.pagas.length)}
           sub={
-            stats.totalValor > 0
+            mensalidades.length > 0
               ? `${Math.round((stats.pagas.length / mensalidades.length) * 100)}%`
               : undefined
           }

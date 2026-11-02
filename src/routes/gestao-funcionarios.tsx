@@ -379,7 +379,14 @@ function GestaoFuncionarios() {
                         }
                       ).response?.data?.message
                     : null;
-                const detail = Array.isArray(msg) ? msg.join(", ") : msg;
+                const detail =
+                  typeof msg === "string"
+                    ? msg
+                    : Array.isArray(msg)
+                      ? msg.join(", ")
+                      : msg
+                        ? Object.values(msg).flat().join(", ")
+                        : undefined;
                 toast.error(detail || "Erro ao salvar funcionário");
               }
             }}

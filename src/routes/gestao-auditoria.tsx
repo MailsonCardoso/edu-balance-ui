@@ -41,7 +41,7 @@ function formatDate(d: string | null): string {
   return dt.toLocaleString("pt-BR");
 }
 
-function formatMoney(v: number | null): string {
+function formatMoney(v: number | null | undefined): string {
   if (v === null || v === undefined) return "-";
   return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }

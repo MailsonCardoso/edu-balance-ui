@@ -13,36 +13,115 @@ interface NewsItem {
   content?: string | null;
   category: string;
   image: string | null;
-  published_at: string;
+  published_at: string | null;
 }
 
 export const Route = createFileRoute("/_site/noticias")({
   component: Noticias,
 });
 
-const fallbackNews = [
-  { title: "Nova diretoria toma posse e inicia processo de regularização", summary: "A nova gestão da APA CMCB XII iniciou os trabalhos com foco em transparência, reconstrução institucional e regularização documental de todos os processos.", published_at: "10 Jun 2026", category: "Comunicados", image: null },
-  { title: "Prestação de contas do primeiro trimestre disponível", summary: "Balancete referente ao período de janeiro a março já está disponível no Portal da Transparência para consulta e download dos associados.", published_at: "05 Jun 2026", category: "Transparência", image: null },
-  { title: "Assembleia Geral convocada para o dia 30 de julho", summary: "Edital de convocação foi publicado com antecedência. Pauta inclui eleição da diretoria definitiva e aprovação do novo estatuto.", published_at: "01 Jun 2026", category: "Eventos", image: null },
-  { title: "Campanha de regularização de associados", summary: "Associados com pendências podem regularizar sua situação com condições especiais até o fim do mês. Procure a secretaria da APA.", published_at: "28 Mai 2026", category: "Comunicados", image: null },
-  { title: "Projeto de apoio pedagógico é aprovado", summary: "Novo projeto de reforço escolar será implementado a partir do segundo semestre, beneficiando alunos com dificuldades de aprendizagem.", published_at: "20 Mai 2026", category: "Projetos", image: null },
-  { title: "Homenagem aos professores pelo seu dia", summary: "A APA presta homenagem a todos os professores pelo seu dia, reconhecendo o trabalho essencial na formação dos nossos alunos.", published_at: "15 Mai 2026", category: "Homenagens", image: null },
-  { title: "Oficina de música abre inscrições", summary: "Estão abertas as inscrições para a oficina de música da APA. Vagas limitadas para alunos do 6º ao 9º ano.", published_at: "10 Mai 2026", category: "Projetos", image: null },
-  { title: "Resultados da pesquisa de satisfação", summary: "Pesquisa realizada com os associados aponta alto grau de satisfação com as novas medidas de transparência adotadas pela gestão.", published_at: "05 Mai 2026", category: "Comunicados", image: null },
-  { title: "Festival de talentos da APA", summary: "Inscrições abertas para o festival de talentos. Alunos podem se inscrever nas categorias música, dança, teatro e artes visuais.", published_at: "28 Abr 2026", category: "Eventos", image: null },
-  { title: "Parceria com universidade local", summary: "Nova parceria firmada com universidade local para oferecer estágios e projetos de extensão aos alunos do CMCB XII.", published_at: "20 Abr 2026", category: "Projetos", image: null },
-  { title: "Relatório de auditoria é concluído", summary: "Auditoria independente concluiu os trabalhos. Relatório completo está disponível para consulta dos associados.", published_at: "15 Abr 2026", category: "Transparência", image: null },
-  { title: "Doação de livros para biblioteca", summary: "Campanha de doação de livros arrecadou mais de 200 exemplares que serão incorporados ao acervo da biblioteca escolar.", published_at: "10 Abr 2026", category: "Projetos", image: null },
+const fallbackNews: NewsItem[] = [
+  {
+    title: "Nova diretoria toma posse e inicia processo de regularização",
+    summary:
+      "A nova gestão da APA CMCB XII iniciou os trabalhos com foco em transparência, reconstrução institucional e regularização documental de todos os processos.",
+    published_at: "10 Jun 2026",
+    category: "Comunicados",
+    image: null,
+  },
+  {
+    title: "Prestação de contas do primeiro trimestre disponível",
+    summary:
+      "Balancete referente ao período de janeiro a março já está disponível no Portal da Transparência para consulta e download dos associados.",
+    published_at: "05 Jun 2026",
+    category: "Transparência",
+    image: null,
+  },
+  {
+    title: "Assembleia Geral convocada para o dia 30 de julho",
+    summary:
+      "Edital de convocação foi publicado com antecedência. Pauta inclui eleição da diretoria definitiva e aprovação do novo estatuto.",
+    published_at: "01 Jun 2026",
+    category: "Eventos",
+    image: null,
+  },
+  {
+    title: "Campanha de regularização de associados",
+    summary:
+      "Associados com pendências podem regularizar sua situação com condições especiais até o fim do mês. Procure a secretaria da APA.",
+    published_at: "28 Mai 2026",
+    category: "Comunicados",
+    image: null,
+  },
+  {
+    title: "Projeto de apoio pedagógico é aprovado",
+    summary:
+      "Novo projeto de reforço escolar será implementado a partir do segundo semestre, beneficiando alunos com dificuldades de aprendizagem.",
+    published_at: "20 Mai 2026",
+    category: "Projetos",
+    image: null,
+  },
+  {
+    title: "Homenagem aos professores pelo seu dia",
+    summary:
+      "A APA presta homenagem a todos os professores pelo seu dia, reconhecendo o trabalho essencial na formação dos nossos alunos.",
+    published_at: "15 Mai 2026",
+    category: "Homenagens",
+    image: null,
+  },
+  {
+    title: "Oficina de música abre inscrições",
+    summary:
+      "Estão abertas as inscrições para a oficina de música da APA. Vagas limitadas para alunos do 6º ao 9º ano.",
+    published_at: "10 Mai 2026",
+    category: "Projetos",
+    image: null,
+  },
+  {
+    title: "Resultados da pesquisa de satisfação",
+    summary:
+      "Pesquisa realizada com os associados aponta alto grau de satisfação com as novas medidas de transparência adotadas pela gestão.",
+    published_at: "05 Mai 2026",
+    category: "Comunicados",
+    image: null,
+  },
+  {
+    title: "Festival de talentos da APA",
+    summary:
+      "Inscrições abertas para o festival de talentos. Alunos podem se inscrever nas categorias música, dança, teatro e artes visuais.",
+    published_at: "28 Abr 2026",
+    category: "Eventos",
+    image: null,
+  },
+  {
+    title: "Parceria com universidade local",
+    summary:
+      "Nova parceria firmada com universidade local para oferecer estágios e projetos de extensão aos alunos do CMCB XII.",
+    published_at: "20 Abr 2026",
+    category: "Projetos",
+    image: null,
+  },
+  {
+    title: "Relatório de auditoria é concluído",
+    summary:
+      "Auditoria independente concluiu os trabalhos. Relatório completo está disponível para consulta dos associados.",
+    published_at: "15 Abr 2026",
+    category: "Transparência",
+    image: null,
+  },
+  {
+    title: "Doação de livros para biblioteca",
+    summary:
+      "Campanha de doação de livros arrecadou mais de 200 exemplares que serão incorporados ao acervo da biblioteca escolar.",
+    published_at: "10 Abr 2026",
+    category: "Projetos",
+    image: null,
+  },
 ];
 
 const ITEMS_PER_PAGE = 6;
 
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 function Noticias() {
   const [activeCategory, setActiveCategory] = useState("Todas");
@@ -62,16 +141,16 @@ function Noticias() {
     staleTime: 60000,
   });
 
-  const categories = useMemo(
-    () => ["Todas", ...categorias.map((c) => c.name)],
-    [categorias],
-  );
+  const categories = useMemo(() => ["Todas", ...categorias.map((c) => c.name)], [categorias]);
 
-  const allNews = apiNews && apiNews.length > 0 ? apiNews : fallbackNews;
+  const allNews: NewsItem[] = apiNews && apiNews.length > 0 ? apiNews : fallbackNews;
 
   const filtered = allNews.filter((n) => {
     const matchCategory = activeCategory === "Todas" || n.category === activeCategory;
-    const matchSearch = !search || n.title.toLowerCase().includes(search.toLowerCase()) || (n.summary && n.summary.toLowerCase().includes(search.toLowerCase()));
+    const matchSearch =
+      !search ||
+      n.title.toLowerCase().includes(search.toLowerCase()) ||
+      (n.summary && n.summary.toLowerCase().includes(search.toLowerCase()));
     return matchCategory && matchSearch;
   });
 
@@ -100,9 +179,14 @@ function Noticias() {
               {categories.map((cat) => (
                 <button
                   key={cat}
-                  onClick={() => { setActiveCategory(cat); setPage(1); }}
+                  onClick={() => {
+                    setActiveCategory(cat);
+                    setPage(1);
+                  }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                    activeCategory === cat ? "bg-[#D62828] text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                    activeCategory === cat
+                      ? "bg-[#D62828] text-white"
+                      : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                   }`}
                 >
                   {cat}
@@ -115,7 +199,10 @@ function Noticias() {
                 type="text"
                 placeholder="Buscar notícias..."
                 value={search}
-                onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
                 className="w-full h-10 pl-9 pr-4 rounded-lg border border-gray-200 text-sm outline-none focus:border-[#D62828] transition-colors"
               />
             </div>
@@ -136,7 +223,11 @@ function Noticias() {
                 >
                   <div className="w-full aspect-[21/9] bg-gradient-to-br from-[#D62828]/5 to-gray-100 flex items-center justify-center overflow-hidden">
                     {item.image ? (
-                      <img src={imageUrl(item.image)} alt={item.title} className="h-full w-full object-cover" />
+                      <img
+                        src={imageUrl(item.image)}
+                        alt={item.title}
+                        className="h-full w-full object-cover"
+                      />
                     ) : (
                       <FileText className="size-10 text-[#D62828]/20" />
                     )}
@@ -146,12 +237,14 @@ function Noticias() {
                       <span className="text-[10px] font-medium uppercase tracking-wider text-[#D62828] bg-[#D62828]/5 px-2 py-0.5 rounded">
                         {item.category}
                       </span>
-                    <span className="text-sm text-gray-400">{item.published_at}</span>
-                  </div>
-                  <h3 className="font-semibold text-gray-900 text-base leading-snug mb-2 line-clamp-2 group-hover:text-[#D62828] transition-colors">
+                      <span className="text-sm text-gray-400">{item.published_at}</span>
+                    </div>
+                    <h3 className="font-semibold text-gray-900 text-base leading-snug mb-2 line-clamp-2 group-hover:text-[#D62828] transition-colors">
                       {item.title}
                     </h3>
-                    <p className="text-sm text-gray-500 leading-relaxed line-clamp-2">{item.summary ?? item.content}</p>
+                    <p className="text-sm text-gray-500 leading-relaxed line-clamp-2">
+                      {item.summary ?? item.content}
+                    </p>
                   </div>
                 </div>
               ))}
@@ -172,7 +265,9 @@ function Noticias() {
                   key={p}
                   onClick={() => setPage(p)}
                   className={`size-9 rounded-lg text-sm font-medium transition-colors ${
-                    p === page ? "bg-[#D62828] text-white" : "border border-gray-200 text-gray-600 hover:bg-gray-50"
+                    p === page
+                      ? "bg-[#D62828] text-white"
+                      : "border border-gray-200 text-gray-600 hover:bg-gray-50"
                   }`}
                 >
                   {p}
@@ -190,14 +285,17 @@ function Noticias() {
         </div>
       </section>
 
-      <Dialog open={!!selectedNews} onOpenChange={(open) => { if (!open) setSelectedNews(null); }}>
+      <Dialog
+        open={!!selectedNews}
+        onOpenChange={(open) => {
+          if (!open) setSelectedNews(null);
+        }}
+      >
         <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
           {selectedNews && (
             <>
               <DialogHeader>
-                <DialogTitle className="text-xl leading-snug">
-                  {selectedNews.title}
-                </DialogTitle>
+                <DialogTitle className="text-xl leading-snug">{selectedNews.title}</DialogTitle>
                 <div className="flex items-center gap-2 mt-2">
                   <span className="text-[10px] font-medium uppercase tracking-wider text-[#D62828] bg-[#D62828]/5 px-2 py-0.5 rounded">
                     {selectedNews.category}
@@ -219,9 +317,7 @@ function Noticias() {
                   {selectedNews.content}
                 </div>
               ) : selectedNews.summary ? (
-                <div className="text-sm text-gray-700 leading-relaxed">
-                  {selectedNews.summary}
-                </div>
+                <div className="text-sm text-gray-700 leading-relaxed">{selectedNews.summary}</div>
               ) : null}
             </>
           )}
