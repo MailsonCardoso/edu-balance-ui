@@ -13,11 +13,12 @@ export default defineConfig({
     tsconfigPaths(),
     VitePWA({
       registerType: "autoUpdate",
+      injectRegister: null,
       includeAssets: ["favicon.svg", "favicon.png", "logotipo.jpeg"],
       manifest: {
-        name: "APA CMCB XII",
-        short_name: "APA CMCB",
-        description: "Área do Associado - APA CMCB XII",
+        name: "2 de Julho",
+        short_name: "12 de Julho",
+        description: "Portal do Associado - 12 de Julho",
         theme_color: "#D62828",
         background_color: "#ffffff",
         display: "standalone",
@@ -41,8 +42,11 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2,jpeg,jpg}"],
+        cleanupOutdatedCaches: true,
         skipWaiting: true,
         clientsClaim: true,
+        navigateFallback: "/index.html",
+        navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/.*\/api\/.*/i,
