@@ -3,6 +3,7 @@ import { useRouterState } from "@tanstack/react-router";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
+import { cn } from "@/lib/utils";
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
@@ -27,11 +28,16 @@ export function AppLayout({ children }: { children: ReactNode }) {
           <SheetHeader className="sr-only">
             <SheetTitle>Menu de navegação</SheetTitle>
           </SheetHeader>
-          <Sidebar collapsed={false} onToggle={() => setMobileOpen(false)} />
+          <Sidebar collapsed={false} onToggle={() => setMobileOpen(false)} isMobile />
         </SheetContent>
       </Sheet>
 
-      <div className="flex-1 flex flex-col min-w-0">
+      <div
+        className={cn(
+          "flex-1 flex flex-col min-w-0 transition-[padding] duration-300",
+          collapsed ? "md:pl-[72px]" : "md:pl-64",
+        )}
+      >
         <Topbar onMenuClick={() => setMobileOpen(true)} />
         <main key={pathname} className="flex-1 p-4 md:p-6 lg:p-8 animate-in">
           {children}

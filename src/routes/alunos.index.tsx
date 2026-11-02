@@ -1,8 +1,22 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { Eye, Loader2, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import {
+  FileText,
+  GraduationCap,
+  Loader2,
+  Pencil,
+  Phone,
+  Plus,
+  Search,
+  Trash2,
+  User,
+} from "lucide-react";
 import { PageHeader, StatusBadge, EmptyState } from "@/components/shared/Primitives";
 import { AlunoSheet } from "@/components/shared/AlunoSheet";
+import { AlunoAvatar } from "@/components/shared/AlunoAvatar";
+import { FichaAlunoModal } from "@/components/shared/FichaAlunoModal";
+import { RematriculaModal } from "@/components/shared/RematriculaModal";
+import { maskPhone } from "@/lib/format";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -38,6 +52,8 @@ function AlunosList() {
   const [q, setQ] = useState("");
   const [turma, setTurma] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [fichaAluno, setFichaAluno] = useState<Aluno | null>(null);
+  const [rematriculaAluno, setRematriculaAluno] = useState<Aluno | null>(null);
   const [sheetAluno, setSheetAluno] = useState<Aluno | null>(null);
   const [sheetMode, setSheetMode] = useState<"view" | "edit" | "create">("view");
   const [deleteTarget, setDeleteTarget] = useState<Aluno | null>(null);
@@ -132,6 +148,8 @@ function AlunosList() {
     try {
       await deleteAluno(deleteTarget.id);
       setData((d) => d.filter((a) => a.id !== deleteTarget.id));
+      if (fichaAluno?.id === deleteTarget.id) setFichaAluno(null);
+      if (rematriculaAluno?.id === deleteTarget.id) setRematriculaAluno(null);
       toast.success("Aluno removido");
       setDeleteTarget(null);
     } catch {
@@ -192,7 +210,7 @@ function AlunosList() {
           </Select>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="p-4">
           {loading ? (
             <div className="flex items-center justify-center py-16">
               <Loader2 className="size-6 animate-spin text-muted-foreground" />
@@ -203,62 +221,108 @@ function AlunosList() {
               description="Ajuste os filtros ou cadastre um novo aluno."
             />
           ) : (
-            <table className="w-full text-sm">
-              <thead className="bg-muted/40 text-left text-xs uppercase tracking-wide text-muted-foreground">
-                <tr>
-                  <th className="px-4 py-3 font-medium">Nome</th>
-                  <th className="px-4 py-3 font-medium">Responsável</th>
-                  <th className="px-4 py-3 font-medium">Turma</th>
-                  <th className="px-4 py-3 font-medium">Telefone do responsável</th>
-                  <th className="px-4 py-3 font-medium">Status</th>
-                  <th className="px-4 py-3 font-medium text-right">Ações</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {paged.map((a) => (
-                  <tr key={a.id} className="hover:bg-muted/30 transition-colors">
-                    <td className="px-4 py-3 font-medium">{a.nome}</td>
-                    <td className="px-4 py-3 text-muted-foreground">{a.responsavel}</td>
-                    <td className="px-4 py-3">{a.turma}</td>
-                    <td className="px-4 py-3 text-muted-foreground">{a.telefoneResponsavel}</td>
-                    <td className="px-4 py-3">
-                      <StatusBadge status={a.status} />
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center justify-end gap-1">
-                        <button
-                          onClick={() => {
-                            setSheetAluno(a);
-                            setSheetMode("view");
-                          }}
-                          className="p-1.5 rounded hover:bg-accent"
-                          title="Visualizar"
-                        >
-                          <Eye className="size-4" />
-                        </button>
-                        <button
-                          onClick={() => {
-                            setSheetAluno(a);
-                            setSheetMode("edit");
-                          }}
-                          className="p-1.5 rounded hover:bg-accent"
-                          title="Editar"
-                        >
-                          <Pencil className="size-4" />
-                        </button>
-                        <button
-                          onClick={() => setDeleteTarget(a)}
-                          className="p-1.5 rounded hover:bg-destructive/10 text-destructive"
-                          title="Excluir"
-                        >
-                          <Trash2 className="size-4" />
-                        </button>
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4 sm:gap-5">
+              {paged.map((a) => (
+                <div
+                  key={a.id}
+                  className="bg-card rounded-2xl border border-border p-4 hover:border-primary/40 hover:shadow-md transition-all flex flex-col justify-between group relative"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-3 mb-3.5">
+                      <AlunoAvatar
+                        foto={a.fotoUrl || a.foto}
+                        nome={a.nome}
+                        subtitulo={
+                          a.turma
+                            ? `Turma: ${a.turma}${a.anoLetivo ? ` · Ano ${a.anoLetivo}` : ""}`
+                            : undefined
+                        }
+                        size="lg"
+                        className="transition-transform group-hover:scale-105 shrink-0"
+                      />
+                      <div className="flex flex-col items-end gap-1.5 shrink-0">
+                        <StatusBadge status={a.status} />
                       </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    </div>
+
+                    <Link
+                      to="/alunos/$id"
+                      params={{ id: a.id }}
+                      className="block font-bold text-base text-foreground group-hover:text-primary transition-colors line-clamp-1 capitalize"
+                      title={a.nome}
+                    >
+                      {a.nome}
+                    </Link>
+
+                    <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
+                      <span className="font-semibold text-foreground/90 leading-none">
+                        {a.turma || "—"}
+                      </span>
+                      {a.anoLetivo && (
+                        <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[11px] font-medium bg-muted text-foreground leading-none border border-border/60">
+                          {a.anoLetivo}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="mt-3.5 pt-3 border-t border-border/60 text-xs text-muted-foreground space-y-1.5">
+                      <div className="flex items-center gap-2 truncate">
+                        <User className="size-3.5 shrink-0 text-muted-foreground/70" />
+                        <span className="truncate capitalize" title={a.responsavel}>
+                          {a.responsavel}
+                        </span>
+                      </div>
+                      {a.telefoneResponsavel && (
+                        <div className="flex items-center gap-2 truncate">
+                          <Phone className="size-3.5 shrink-0 text-muted-foreground/70" />
+                          <span>{maskPhone(a.telefoneResponsavel)}</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="mt-4 pt-3 border-t border-border/80 flex items-center justify-between gap-2 w-full min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => setFichaAluno(a)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-50 hover:bg-[#D62828] text-[#D62828] hover:text-white border border-red-200/80 font-bold text-xs whitespace-nowrap shrink-0 transition-all shadow-xs active:scale-95 cursor-pointer"
+                    >
+                      <FileText className="size-3.5 shrink-0" />
+                      <span className="whitespace-nowrap">Ficha do Aluno</span>
+                    </button>
+                    <div className="flex items-center justify-end gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setRematriculaAluno(a)}
+                        className="size-7 rounded-lg flex items-center justify-center hover:bg-emerald-50 text-emerald-600 hover:text-emerald-700 transition-colors cursor-pointer"
+                        title="Rematricular Aluno"
+                      >
+                        <GraduationCap className="size-4 shrink-0" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSheetAluno(a);
+                          setSheetMode("edit");
+                        }}
+                        className="size-7 rounded-lg flex items-center justify-center hover:bg-accent text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                        title="Editar"
+                      >
+                        <Pencil className="size-3.5 shrink-0" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(a)}
+                        className="size-7 rounded-lg flex items-center justify-center hover:bg-destructive/10 text-destructive transition-colors cursor-pointer"
+                        title="Excluir"
+                      >
+                        <Trash2 className="size-3.5 shrink-0" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
           )}
         </div>
 
@@ -266,8 +330,8 @@ function AlunosList() {
           <div className="flex items-center justify-between px-4 py-3 border-t border-border">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <span>
-                Exibindo {(page - 1) * perPage + 1}-
-                {Math.min(page * perPage, filtered.length)} de {filtered.length}
+                Exibindo {(page - 1) * perPage + 1}-{Math.min(page * perPage, filtered.length)} de{" "}
+                {filtered.length}
               </span>
               <Select
                 value={String(perPage)}
@@ -340,6 +404,37 @@ function AlunosList() {
         onSave={handleSave}
       />
 
+      <FichaAlunoModal
+        aluno={fichaAluno}
+        open={!!fichaAluno}
+        onOpenChange={(open) => {
+          if (!open) setFichaAluno(null);
+        }}
+        onEdit={(aluno) => {
+          setFichaAluno(null);
+          setSheetAluno(aluno);
+          setSheetMode("edit");
+        }}
+        onRematricular={(aluno) => {
+          setFichaAluno(null);
+          setRematriculaAluno(aluno);
+        }}
+      />
+
+      <RematriculaModal
+        aluno={rematriculaAluno}
+        open={!!rematriculaAluno}
+        onOpenChange={(open) => {
+          if (!open) setRematriculaAluno(null);
+        }}
+        onSuccess={(updated) => {
+          setData((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+          if (fichaAluno?.id === updated.id) {
+            setFichaAluno(updated);
+          }
+        }}
+      />
+
       <AlertDialog
         open={!!deleteTarget}
         onOpenChange={(open) => {
@@ -356,7 +451,10 @@ function AlunosList() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+            <AlertDialogAction
+              onClick={handleDelete}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
               Sim, excluir
             </AlertDialogAction>
           </AlertDialogFooter>

@@ -35,6 +35,9 @@ export interface Aluno {
   diaVencimento: number;
   anoLetivo?: string;
   situacao?: "em_dia" | "em_atraso" | "inadimplente";
+  foto?: string;
+  fotoUrl?: string;
+  historicoTurmas?: { turma: string; anoLetivo?: string }[];
   createdAt?: string;
   updatedAt?: string;
 }

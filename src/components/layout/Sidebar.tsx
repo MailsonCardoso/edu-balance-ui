@@ -94,7 +94,15 @@ function visibleSections(role: string | undefined): NavSection[] {
     .filter((section) => !isSec || (section.secretaria && section.items.length > 0));
 }
 
-export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
+export function Sidebar({
+  collapsed,
+  onToggle,
+  isMobile = false,
+}: {
+  collapsed: boolean;
+  onToggle: () => void;
+  isMobile?: boolean;
+}) {
   const { user } = useAuth();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navSections = visibleSections(user?.role);
@@ -103,8 +111,10 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
   return (
     <aside
       className={cn(
-        "flex flex-col bg-sidebar text-sidebar-foreground border-r border-sidebar-border transition-all duration-300 sticky top-0 h-screen z-30",
-        collapsed ? "w-[72px]" : "w-64",
+        "flex flex-col bg-sidebar text-sidebar-foreground border-r border-sidebar-border transition-all duration-300 z-30",
+        isMobile
+          ? "h-full w-full"
+          : cn("fixed inset-y-0 left-0 h-screen", collapsed ? "w-[72px]" : "w-64"),
       )}
     >
       <div className="flex items-center gap-2 px-4 h-16 border-b border-sidebar-border">
