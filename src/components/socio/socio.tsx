@@ -190,12 +190,7 @@ export function AppHeader({
     <header className="sticky top-0 z-30 overflow-hidden bg-gradient-to-br from-[#8B0000] via-[#B01010] to-[#D62828] text-white shadow-[0_10px_30px_-14px_rgba(139,0,0,0.8)]">
       <div className="absolute inset-0 opacity-10 [background-image:radial-gradient(circle_at_1px_1px,white_1px,transparent_0)] [background-size:28px_28px]" />
       <div className="relative mx-auto max-w-7xl px-4 pb-4 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
-          <img
-            src="/logotipo.jpeg"
-            alt="Brasão APA CMCB XII"
-            className="size-9 rounded-full border-2 border-white/70 bg-white object-cover p-0.5 shadow-sm"
-          />
+        <div className="flex items-center justify-end">
           <button
             onClick={onLogout}
             aria-label="Sair"
