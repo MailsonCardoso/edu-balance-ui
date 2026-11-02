@@ -64,3 +64,22 @@ export async function checkCpfExists(cpf: string, ignoreId?: string): Promise<bo
 export async function deleteAluno(id: string): Promise<void> {
   await api.delete(`/alunos/${id}`);
 }
+
+export async function uploadFotoAluno(
+  id: string,
+  fileOrBase64: File | string,
+): Promise<{ foto: string; fotoUrl: string }> {
+  if (fileOrBase64 instanceof File) {
+    const formData = new FormData();
+    formData.append("foto", fileOrBase64);
+    const { data } = await api.post(`/alunos/${id}/foto`, formData);
+    return { foto: data.foto, fotoUrl: data.foto_url };
+  }
+
+  const { data } = await api.post(`/alunos/${id}/foto`, { foto: fileOrBase64 });
+  return { foto: data.foto, fotoUrl: data.foto_url };
+}
+
+export async function deleteFotoAluno(id: string): Promise<void> {
+  await api.delete(`/alunos/${id}/foto`);
+}

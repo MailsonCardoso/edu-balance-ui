@@ -16,6 +16,8 @@ import {
   AlertDialogAction,
 } from "@/components/ui/alert-dialog";
 import { PageHeader, StatusBadge } from "@/components/shared/Primitives";
+import { AlunoAvatar } from "@/components/shared/AlunoAvatar";
+import { FotoUpload } from "@/components/shared/FotoUpload";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { turmas } from "@/lib/mock-data";
@@ -24,7 +26,14 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { maskCPF, maskDate, maskPhone, fmtDate, brl, formatarCep, buscarCep } from "@/lib/format";
 import { CurrencyInput } from "@/components/shared/CurrencyInput";
-import { fetchAluno, updateAluno, deleteAluno, checkCpfExists } from "@/lib/api/alunos";
+import {
+  fetchAluno,
+  updateAluno,
+  deleteAluno,
+  checkCpfExists,
+  uploadFotoAluno,
+  deleteFotoAluno,
+} from "@/lib/api/alunos";
 import api from "@/lib/api";
 
 export const Route = createFileRoute("/alunos/$id")({
@@ -84,6 +93,9 @@ function AlunoDetalhe() {
   const [editing, setEditing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [aluno, setAluno] = useState<Aluno | undefined>();
+  const [fotoFile, setFotoFile] = useState<File | null>(null);
+  const [fotoPreview, setFotoPreview] = useState<string | null>(null);
+  const [fotoRemovida, setFotoRemovida] = useState(false);
 
   useEffect(() => {
     fetchAluno(id)
@@ -91,6 +103,10 @@ function AlunoDetalhe() {
       .catch(() => toast.error("Erro ao carregar aluno"))
       .finally(() => setLoading(false));
   }, [id]);
+
+  useEffect(() => {
+    if (aluno) setFotoPreview(aluno.fotoUrl || aluno.foto || null);
+  }, [aluno]);
 
   const {
     register,
@@ -104,7 +120,7 @@ function AlunoDetalhe() {
   } = useForm<FormData>({
     resolver: zodResolver(schema),
     values: aluno
-        ? {
+      ? {
           ...aluno,
           cpf: aluno.cpf ? maskCPF(aluno.cpf) : "",
           cpfResponsavel: aluno.cpfResponsavel ? maskCPF(aluno.cpfResponsavel) : "",
@@ -138,8 +154,27 @@ function AlunoDetalhe() {
 
   const onSubmit = async (data: FormData) => {
     try {
-      const updated = await updateAluno(aluno.id, data);
+      let updated = await updateAluno(aluno.id, data);
+
+      if (fotoFile) {
+        try {
+          const { foto, fotoUrl } = await uploadFotoAluno(aluno.id, fotoFile);
+          updated = { ...updated, foto, fotoUrl };
+        } catch {
+          toast.error("Dados salvos, mas houve erro ao enviar a foto.");
+        }
+      } else if (fotoRemovida) {
+        try {
+          await deleteFotoAluno(aluno.id);
+          updated = { ...updated, foto: undefined, fotoUrl: undefined };
+        } catch {
+          toast.error("Dados salvos, mas houve erro ao remover a foto.");
+        }
+      }
+
       setAluno(updated);
+      setFotoFile(null);
+      setFotoRemovida(false);
       setEditing(false);
       toast.success("Aluno atualizado com sucesso!");
     } catch (err: unknown) {
@@ -190,6 +225,9 @@ function AlunoDetalhe() {
                   variant="outline"
                   onClick={() => {
                     reset();
+                    setFotoFile(null);
+                    setFotoRemovida(false);
+                    setFotoPreview(aluno.fotoUrl || aluno.foto || null);
                     setEditing(false);
                   }}
                 >
@@ -243,6 +281,22 @@ function AlunoDetalhe() {
         onSubmit={handleSubmit(onSubmit)}
         className="bg-card rounded-xl border border-border p-6 space-y-6"
       >
+        <div className="flex justify-center">
+          {editing ? (
+            <FotoUpload
+              value={fotoPreview}
+              nome={aluno.nome}
+              onChange={(file, url) => {
+                setFotoFile(file);
+                setFotoPreview(url);
+                setFotoRemovida(!file && !url);
+              }}
+            />
+          ) : (
+            <AlunoAvatar foto={aluno.fotoUrl || aluno.foto} nome={aluno.nome} size="lg" />
+          )}
+        </div>
+
         <section>
           <h3 className="font-semibold mb-4">Dados do aluno</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -440,7 +494,9 @@ function AlunoDetalhe() {
                   }}
                 />
               ) : (
-                <p className="text-sm py-2.5">{aluno.cpfResponsavel ? maskCPF(aluno.cpfResponsavel) : ""}</p>
+                <p className="text-sm py-2.5">
+                  {aluno.cpfResponsavel ? maskCPF(aluno.cpfResponsavel) : ""}
+                </p>
               )}
             </Field>
             <Field label="Telefone do responsável" error={errors.telefoneResponsavel?.message}>
@@ -456,7 +512,9 @@ function AlunoDetalhe() {
                   }}
                 />
               ) : (
-                <p className="text-sm py-2.5">{aluno.telefoneResponsavel ? maskPhone(aluno.telefoneResponsavel) : ""}</p>
+                <p className="text-sm py-2.5">
+                  {aluno.telefoneResponsavel ? maskPhone(aluno.telefoneResponsavel) : ""}
+                </p>
               )}
             </Field>
             <Field label="E-mail do responsável" error={errors.email?.message}>

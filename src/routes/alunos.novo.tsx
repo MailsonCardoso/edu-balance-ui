@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -12,7 +13,8 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { maskCPF, maskDate, maskPhone, formatarCep, buscarCep } from "@/lib/format";
 import { CurrencyInput } from "@/components/shared/CurrencyInput";
-import { createAluno, checkCpfExists } from "@/lib/api/alunos";
+import { FotoUpload } from "@/components/shared/FotoUpload";
+import { createAluno, checkCpfExists, uploadFotoAluno } from "@/lib/api/alunos";
 import { cadastrarAssociado } from "@/lib/api/associado";
 
 const schema = z.object({
@@ -87,9 +89,20 @@ function NovoAluno() {
     },
   });
 
+  const [fotoFile, setFotoFile] = useState<File | null>(null);
+  const [fotoPreview, setFotoPreview] = useState<string | null>(null);
+
   const onSubmit = async (data: FormData) => {
     try {
-      await createAluno({ ...data, situacao: "em_dia" });
+      const created = await createAluno({ ...data, situacao: "em_dia" });
+
+      if (fotoFile) {
+        try {
+          await uploadFotoAluno(created.id, fotoFile);
+        } catch {
+          toast.error("Aluno criado, mas houve erro ao enviar a foto.");
+        }
+      }
 
       const cpfLimpo = data.cpfResponsavel.replace(/\D/g, "");
       try {
@@ -102,11 +115,14 @@ function NovoAluno() {
           password: cpfLimpo,
         });
       } catch (assocErr: unknown) {
-        const apiErr = assocErr as { response?: { data?: { message?: string; errors?: Record<string, string[]> } } };
-        const assocMsg = apiErr.response?.data?.message
-          || apiErr.response?.data?.errors?.cpf?.[0]
-          || apiErr.response?.data?.errors?.email?.[0]
-          || "Erro ao cadastrar responsável como associado";
+        const apiErr = assocErr as {
+          response?: { data?: { message?: string; errors?: Record<string, string[]> } };
+        };
+        const assocMsg =
+          apiErr.response?.data?.message ||
+          apiErr.response?.data?.errors?.cpf?.[0] ||
+          apiErr.response?.data?.errors?.email?.[0] ||
+          "Erro ao cadastrar responsável como associado";
         console.error("Erro ao criar associado:", assocErr);
         toast.error(assocMsg);
         return;
@@ -155,6 +171,16 @@ function NovoAluno() {
       >
         <section>
           <h3 className="font-semibold mb-4">Dados do aluno</h3>
+          <div className="flex justify-center pb-4">
+            <FotoUpload
+              value={fotoPreview}
+              nome={watch("nome")}
+              onChange={(file, url) => {
+                setFotoFile(file);
+                setFotoPreview(url);
+              }}
+            />
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Field label="Nome completo" error={errors.nome?.message} className="md:col-span-2">
               <Input className="h-10" {...register("nome")} />

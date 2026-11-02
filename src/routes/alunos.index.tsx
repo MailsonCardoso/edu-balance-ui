@@ -90,7 +90,7 @@ function AlunosList() {
     setPage(1);
   }, [q, turma, statusFilter]);
 
-  const handleSave = async (aluno: Aluno) => {
+  const handleSave = async (aluno: Aluno): Promise<Aluno | void> => {
     try {
       if (sheetMode === "create") {
         const created = await createAluno(aluno);
@@ -130,11 +130,13 @@ function AlunosList() {
 
         setSheetAluno(null);
         setSheetMode("view");
+        return created;
       } else {
         const updated = await updateAluno(aluno.id, aluno);
         setData((d) => d.map((a) => (a.id === updated.id ? updated : a)));
         toast.success("Aluno atualizado com sucesso!");
         setSheetAluno(updated);
+        return updated;
       }
     } catch (err: unknown) {
       const apiErr = err as { response?: { data?: { errors?: Record<string, string[]> } } };
@@ -402,6 +404,10 @@ function AlunosList() {
         aluno={sheetAluno}
         mode={sheetMode}
         onSave={handleSave}
+        onFotoChange={(updated) => {
+          setData((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+          if (fichaAluno?.id === updated.id) setFichaAluno(updated);
+        }}
       />
 
       <FichaAlunoModal

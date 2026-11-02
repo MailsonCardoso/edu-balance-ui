@@ -20,10 +20,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { StatusBadge } from "@/components/shared/Primitives";
+import { FotoUpload } from "@/components/shared/FotoUpload";
 import type { Aluno } from "@/lib/mock-data";
 import { turmas } from "@/lib/mock-data";
 import { maskCPF, maskDate, maskPhone, fmtDate } from "@/lib/format";
-import { checkCpfExists } from "@/lib/api/alunos";
+import { checkCpfExists, deleteFotoAluno, uploadFotoAluno } from "@/lib/api/alunos";
 import { buscarCep, formatarCep } from "@/lib/format";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -107,7 +108,7 @@ const emptyAluno: Aluno = {
   telefoneResponsavel: "",
   turma: "",
   status: "ativo",
-valorMensalidade: 60,
+  valorMensalidade: 60,
   diaVencimento: 10,
   anoLetivo: "",
 };
@@ -118,17 +119,24 @@ export function AlunoSheet({
   aluno,
   mode,
   onSave,
+  onFotoChange,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   aluno: Aluno | null;
   mode: "view" | "edit" | "create";
-  onSave: (data: Aluno) => void | Promise<void>;
+  onSave: (data: Aluno) => Promise<Aluno | void> | Aluno | void;
+  onFotoChange?: (aluno: Aluno) => void;
 }) {
   const isCreate = mode === "create";
   const [editing, setEditing] = useState(mode === "edit" || isCreate);
 
   const current = aluno ?? emptyAluno;
+  const [fotoFile, setFotoFile] = useState<File | null>(null);
+  const [fotoPreview, setFotoPreview] = useState<string | null>(
+    current.fotoUrl || current.foto || null,
+  );
+  const [fotoRemovida, setFotoRemovida] = useState(false);
 
   const {
     register,
@@ -153,8 +161,31 @@ export function AlunoSheet({
             ? current.dataNascimento
             : fmtDate(current.dataNascimento),
         },
-    defaultValues: isCreate ? { status: "ativo", sexo: "masculino", valorMensalidade: 60, diaVencimento: 10 } : undefined,
+    defaultValues: isCreate
+      ? { status: "ativo", sexo: "masculino", valorMensalidade: 60, diaVencimento: 10 }
+      : undefined,
   });
+
+  const sincronizarFoto = async (saved: Aluno) => {
+    if (!saved.id) return saved;
+    try {
+      if (fotoFile) {
+        const { foto, fotoUrl } = await uploadFotoAluno(saved.id, fotoFile);
+        const atualizado = { ...saved, foto, fotoUrl };
+        onFotoChange?.(atualizado);
+        return atualizado;
+      }
+      if (fotoRemovida) {
+        await deleteFotoAluno(saved.id);
+        const atualizado = { ...saved, foto: undefined, fotoUrl: undefined };
+        onFotoChange?.(atualizado);
+        return atualizado;
+      }
+    } catch {
+      toast.error("Aluno salvo, mas houve erro ao atualizar a foto.");
+    }
+    return saved;
+  };
 
   const onSubmit = async (data: FormData) => {
     if (isCreate) {
@@ -165,15 +196,17 @@ export function AlunoSheet({
         cpf: data.cpf || "",
         cpfResponsavel: data.cpfResponsavel || "",
       };
-      await onSave(novo);
+      const saved = await onSave(novo);
+      if (saved) await sincronizarFoto(saved);
       onOpenChange(false);
     } else {
-      await onSave({ ...current, ...data });
+      const saved = await onSave({ ...current, ...data });
+      if (saved) await sincronizarFoto(saved);
       setEditing(false);
     }
   };
 
-const handleCepBlur = async (value: string) => {
+  const handleCepBlur = async (value: string) => {
     const cepFormatado = formatarCep(value);
     if (cepFormatado.length !== 9) return;
 
@@ -208,6 +241,19 @@ const handleCepBlur = async (value: string) => {
               <span className="size-1.5 rounded-full bg-primary inline-block" />
               Dados do aluno
             </h4>
+            <div className="flex justify-center pb-1">
+              <FotoUpload
+                value={fotoPreview}
+                nome={current.nome}
+                disabled={!editing}
+                size="md"
+                onChange={(file, url) => {
+                  setFotoFile(file);
+                  setFotoPreview(url);
+                  setFotoRemovida(!file && !url);
+                }}
+              />
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Field label="Nome completo" error={errors.nome?.message} className="sm:col-span-2">
                 {editing ? (
@@ -231,7 +277,11 @@ const handleCepBlur = async (value: string) => {
                   </select>
                 ) : (
                   <p className={viewCls}>
-                    {current.sexo === "feminino" ? "Feminino" : current.sexo === "masculino" ? "Masculino" : "—"}
+                    {current.sexo === "feminino"
+                      ? "Feminino"
+                      : current.sexo === "masculino"
+                        ? "Masculino"
+                        : "—"}
                   </p>
                 )}
               </Field>
@@ -321,7 +371,10 @@ const handleCepBlur = async (value: string) => {
                     maxLength={2}
                     {...register("uf")}
                     onChange={(e) => {
-                      const v = e.target.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 2);
+                      const v = e.target.value
+                        .toUpperCase()
+                        .replace(/[^A-Z]/g, "")
+                        .slice(0, 2);
                       e.target.value = v;
                       setValue("uf", v, { shouldValidate: true });
                     }}
@@ -330,7 +383,11 @@ const handleCepBlur = async (value: string) => {
                   <p className={viewCls}>{current.uf}</p>
                 )}
               </Field>
-              <Field label="Logradouro (rua/avenida)" error={errors.logradouro?.message} className="sm:col-span-2">
+              <Field
+                label="Logradouro (rua/avenida)"
+                error={errors.logradouro?.message}
+                className="sm:col-span-2"
+              >
                 {editing ? (
                   <Input className="h-10" {...register("logradouro")} />
                 ) : (
@@ -351,37 +408,37 @@ const handleCepBlur = async (value: string) => {
                   <p className={viewCls}>{current.bairro}</p>
                 )}
               </Field>
-            <Field label="Cidade" error={errors.cidade?.message} className="sm:col-span-2">
-              {editing ? (
-                <Input className="h-10" {...register("cidade")} />
-              ) : (
-                <p className={viewCls}>{current.cidade}</p>
-              )}
-            </Field>
-            <Field label="Nome do pai" error={errors.nomePai?.message}>
-              {editing ? (
-                <Input className="h-10" {...register("nomePai")} />
-              ) : (
-                <p className={viewCls}>{current.nomePai || "—"}</p>
-              )}
-            </Field>
-            <Field label="Nome da mãe" error={errors.nomeMae?.message}>
-              {editing ? (
-                <Input className="h-10" {...register("nomeMae")} />
-              ) : (
-                <p className={viewCls}>{current.nomeMae || "—"}</p>
-              )}
-            </Field>
-            <Field label="Ano letivo" error={errors.anoLetivo?.message}>
-              {editing ? (
-                <Input className="h-10" placeholder="2026" {...register("anoLetivo")} />
-              ) : (
-                <p className={viewCls}>{current.anoLetivo || "—"}</p>
-              )}
-            </Field>
-          </div>
-        </section>
-        <section className="bg-muted/30 rounded-lg p-4 space-y-3">
+              <Field label="Cidade" error={errors.cidade?.message} className="sm:col-span-2">
+                {editing ? (
+                  <Input className="h-10" {...register("cidade")} />
+                ) : (
+                  <p className={viewCls}>{current.cidade}</p>
+                )}
+              </Field>
+              <Field label="Nome do pai" error={errors.nomePai?.message}>
+                {editing ? (
+                  <Input className="h-10" {...register("nomePai")} />
+                ) : (
+                  <p className={viewCls}>{current.nomePai || "—"}</p>
+                )}
+              </Field>
+              <Field label="Nome da mãe" error={errors.nomeMae?.message}>
+                {editing ? (
+                  <Input className="h-10" {...register("nomeMae")} />
+                ) : (
+                  <p className={viewCls}>{current.nomeMae || "—"}</p>
+                )}
+              </Field>
+              <Field label="Ano letivo" error={errors.anoLetivo?.message}>
+                {editing ? (
+                  <Input className="h-10" placeholder="2026" {...register("anoLetivo")} />
+                ) : (
+                  <p className={viewCls}>{current.anoLetivo || "—"}</p>
+                )}
+              </Field>
+            </div>
+          </section>
+          <section className="bg-muted/30 rounded-lg p-4 space-y-3">
             <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
               <span className="size-1.5 rounded-full bg-primary inline-block" />
               Responsável financeiro
@@ -415,7 +472,9 @@ const handleCepBlur = async (value: string) => {
                     }}
                   />
                 ) : (
-                  <p className={viewCls}>{current.cpfResponsavel ? maskCPF(current.cpfResponsavel) : ""}</p>
+                  <p className={viewCls}>
+                    {current.cpfResponsavel ? maskCPF(current.cpfResponsavel) : ""}
+                  </p>
                 )}
               </Field>
               <Field label="Telefone do responsável" error={errors.telefoneResponsavel?.message}>
@@ -431,7 +490,9 @@ const handleCepBlur = async (value: string) => {
                     }}
                   />
                 ) : (
-                  <p className={viewCls}>{current.telefoneResponsavel ? maskPhone(current.telefoneResponsavel) : ""}</p>
+                  <p className={viewCls}>
+                    {current.telefoneResponsavel ? maskPhone(current.telefoneResponsavel) : ""}
+                  </p>
                 )}
               </Field>
               <Field label="E-mail do responsável" error={errors.email?.message}>
@@ -504,18 +565,21 @@ const handleCepBlur = async (value: string) => {
               </Field>
               <Field label="Valor mensalidade (R$)" error={errors.valorMensalidade?.message}>
                 {editing ? (
-                    <Input
-                      className="h-10"
-                      placeholder="0,00"
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      {...register("valorMensalidade", { valueAsNumber: true })}
-                    />
+                  <Input
+                    className="h-10"
+                    placeholder="0,00"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    {...register("valorMensalidade", { valueAsNumber: true })}
+                  />
                 ) : (
                   <p className={viewCls}>
                     {current.valorMensalidade !== null && current.valorMensalidade !== undefined
-                      ? current.valorMensalidade.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
+                      ? current.valorMensalidade.toLocaleString("pt-BR", {
+                          style: "currency",
+                          currency: "BRL",
+                        })
                       : "—"}
                   </p>
                 )}
