@@ -197,7 +197,7 @@ function Ouvidoria() {
           <h1 className="text-3xl lg:text-4xl font-bold text-white">Ouvidoria</h1>
           <p className="mt-3 text-lg text-white/70 max-w-2xl mx-auto">
             Canal de comunicação direta, sigiloso e seguro para sugestões,
-            elogios, reclamações e denúncias.
+            elogios e reclamações.
           </p>
         </div>
       </section>
@@ -251,9 +251,7 @@ function Ouvidoria() {
                       <option value="">Selecione...</option>
                       <option value="sugestao">Sugestão</option>
                       <option value="reclamacao">Reclamação</option>
-                      <option value="denuncia">Denúncia</option>
                       <option value="elogio">Elogio</option>
-                      <option value="outro">Outro</option>
                     </select>
                   </div>
 
@@ -327,7 +325,7 @@ function Ouvidoria() {
               <div className="bg-gray-50 rounded-xl border border-gray-100 p-6">
                 <Shield className="size-6 text-[#D62828] mb-3" />
                 <h3 className="text-base font-semibold text-gray-900">
-                  Denúncia Anônima
+                  Manifestação Anônima
                 </h3>
                 <p className="text-sm text-gray-500 mt-1">
                   Caso prefira, marque a opção anônima e seus dados não serão

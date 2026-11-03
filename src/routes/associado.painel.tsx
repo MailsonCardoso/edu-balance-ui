@@ -731,9 +731,7 @@ function OuvidoriaTab({ associado }: { associado: AssociadoData }) {
           >
             <option value="sugestao">Sugestão</option>
             <option value="reclamacao">Reclamação</option>
-            <option value="denuncia">Denúncia</option>
             <option value="elogio">Elogio</option>
-            <option value="outro">Outro</option>
           </select>
         </div>
 

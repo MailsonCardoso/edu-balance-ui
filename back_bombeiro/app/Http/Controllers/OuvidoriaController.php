@@ -65,7 +65,7 @@ class OuvidoriaController extends Controller
         $validated = $request->validate([
             'nome' => 'nullable|string|max:255',
             'email' => 'nullable|email|max:255',
-            'tipo' => 'required|in:sugestao,reclamacao,denuncia,elogio,outro',
+            'tipo' => 'required|in:sugestao,reclamacao,elogio',
             'mensagem' => 'required|string|min:10',
             'anonimo' => 'boolean',
         ]);
