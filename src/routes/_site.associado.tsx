@@ -56,7 +56,62 @@ function Associado() {
   }, [navigate]);
 
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-[#F4F6F9] lg:flex-row">
+    <div className="min-h-[100dvh] bg-[#F4F6F9] lg:flex lg:flex-row">
+      {/* Mobile — experiência de app */}
+      <div className="relative flex min-h-[100dvh] flex-col overflow-hidden bg-white lg:hidden">
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <div className="absolute -top-24 left-1/2 size-80 -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(214,40,40,0.14),transparent)]" />
+          <div className="absolute inset-0 opacity-40 [background-image:radial-gradient(circle_at_1px_1px,#f5dddd_1px,transparent_0)] [background-size:22px_22px]" />
+          <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#fdf1f1] to-transparent" />
+        </div>
+
+        <header className="relative flex items-center justify-between px-5 pt-[max(1rem,env(safe-area-inset-top))]">
+          <div className="flex items-center gap-2.5">
+            <img
+              src="/logotipo.jpeg"
+              alt="Brasão APA CMCB XII"
+              className="size-9 rounded-full object-cover ring-1 ring-black/5"
+            />
+            <div className="leading-tight">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-gray-800">
+                APA CMCB XII
+              </p>
+              <p className="text-[9px] font-medium text-gray-400">Associação de Pais e Amigos</p>
+            </div>
+          </div>
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#fbe9e9] px-2.5 py-1 text-[10px] font-semibold text-[#D62828]">
+            <ShieldCheck className="size-3" />
+            Seguro
+          </span>
+        </header>
+
+        <main className="relative flex flex-1 flex-col items-center justify-center px-6 py-6">
+          <img
+            src="/logotipo.jpeg"
+            alt="Brasão APA CMCB XII"
+            className="size-28 rounded-full border-4 border-white object-cover shadow-[0_24px_45px_-18px_rgba(214,40,40,0.55)] ring-1 ring-black/5"
+          />
+          <h1 className="mt-5 text-2xl font-extrabold tracking-tight text-gray-900">
+            Portal do Associado
+          </h1>
+          <p className="mt-1 text-center text-[13px] text-gray-500">
+            Entre com seu e-mail e CPF para continuar
+          </p>
+
+          <div className="mt-6 w-full max-w-sm">
+            <AssociadoLogin />
+          </div>
+        </main>
+
+        <footer className="relative px-6 pb-[max(1.1rem,env(safe-area-inset-bottom))] text-center">
+          <div className="flex items-center justify-center gap-1.5 text-[10px] font-medium text-gray-400">
+            <Lock className="size-3" />
+            Ambiente seguro · dados criptografados
+          </div>
+        </footer>
+      </div>
+
+      {/* Desktop — layout institucional */}
       <aside className="relative hidden w-[46%] flex-col justify-between overflow-hidden bg-gradient-to-br from-[#8B0000] via-[#B01010] to-[#D62828] p-12 text-white lg:flex">
         <div className="absolute inset-0 opacity-10 [background-image:radial-gradient(circle_at_1px_1px,white_1px,transparent_0)] [background-size:32px_32px]" />
         <div className="relative">
@@ -101,7 +156,7 @@ function Associado() {
         </div>
       </aside>
 
-      <main className="flex flex-1 flex-col items-center justify-center px-5 py-6 sm:px-8 lg:p-12">
+      <main className="hidden flex-1 flex-col items-center justify-center px-5 py-6 sm:px-8 lg:flex lg:p-12">
         <div className="w-full max-w-sm animate-fade-up">
           <div className="flex flex-col items-center text-center">
             <img
@@ -115,7 +170,9 @@ function Associado() {
             </p>
           </div>
 
-          <AssociadoLogin />
+          <div className="mt-6">
+            <AssociadoLogin />
+          </div>
         </div>
       </main>
     </div>
@@ -162,84 +219,79 @@ function AssociadoLogin() {
     }
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") {
-      handleLogin();
-    }
+  const onSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    handleLogin();
   };
 
   return (
-    <div className="mt-6 rounded-3xl border border-black/[0.04] bg-white p-5 shadow-[0_18px_50px_-24px_rgba(0,0,0,0.25)] sm:p-6">
-      <div className="space-y-4">
-        <div className="space-y-1.5">
-          <label htmlFor="associado-email" className="text-xs font-semibold text-gray-500">
-            Usuário
-          </label>
-          <div className="relative">
-            <Mail className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-[#D62828]/60" />
-            <input
-              id="associado-email"
-              ref={emailRef}
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              enterKeyHint="next"
-              onKeyDown={handleKeyDown}
-              placeholder="E-mail ou CPF"
-              className="h-12 w-full rounded-2xl border border-gray-200 bg-white pl-11 pr-4 text-sm text-gray-900 outline-none transition-colors placeholder:text-gray-400 focus:border-[#D62828] focus:ring-4 focus:ring-[#D62828]/10"
-            />
-          </div>
-        </div>
-
-        <div className="space-y-1.5">
-          <label htmlFor="associado-senha" className="text-xs font-semibold text-gray-500">
-            Senha
-          </label>
-          <div className="relative">
-            <Lock className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-[#D62828]/60" />
-            <input
-              id="associado-senha"
-              ref={passwordRef}
-              type={showPassword ? "text" : "password"}
-              inputMode="numeric"
-              autoComplete="current-password"
-              enterKeyHint="go"
-              onKeyDown={handleKeyDown}
-              placeholder="Seu CPF (apenas números)"
-              className="h-12 w-full rounded-2xl border border-gray-200 bg-white pl-11 pr-12 text-sm text-gray-900 outline-none transition-colors placeholder:text-gray-400 focus:border-[#D62828] focus:ring-4 focus:ring-[#D62828]/10"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((v) => !v)}
-              aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-              className="absolute right-3 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-gray-400 transition-colors hover:bg-gray-100 hover:text-[#D62828]"
-            >
-              {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
-            </button>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          disabled={loading}
-          onClick={handleLogin}
-          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#D62828] text-sm font-semibold text-white shadow-[0_14px_30px_-12px_rgba(214,40,40,0.75)] transition-all hover:bg-[#b91f1f] active:scale-[0.99] disabled:opacity-60"
+    <form onSubmit={onSubmit} className="w-full space-y-3.5">
+      <div className="space-y-1.5">
+        <label
+          htmlFor="associado-email"
+          className="text-[11px] font-semibold uppercase tracking-wide text-gray-500"
         >
-          {loading ? <Loader2 className="size-4 animate-spin" /> : <LogIn className="size-4" />}
-          {loading ? "Entrando..." : "Entrar no Portal"}
-        </button>
+          Usuário
+        </label>
+        <div className="relative">
+          <Mail className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-[#D62828]/55" />
+          <input
+            id="associado-email"
+            ref={emailRef}
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            enterKeyHint="next"
+            placeholder="E-mail ou CPF"
+            className="h-14 w-full rounded-2xl border border-gray-100 bg-gray-50/80 pl-12 pr-4 text-[15px] text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-[#D62828] focus:bg-white focus:ring-4 focus:ring-[#D62828]/10"
+          />
+        </div>
       </div>
 
-      <div className="mt-4 text-center">
-        <a href="#" className="text-xs font-medium text-[#D62828] hover:underline">
+      <div className="space-y-1.5">
+        <label
+          htmlFor="associado-senha"
+          className="text-[11px] font-semibold uppercase tracking-wide text-gray-500"
+        >
+          Senha
+        </label>
+        <div className="relative">
+          <Lock className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-[#D62828]/55" />
+          <input
+            id="associado-senha"
+            ref={passwordRef}
+            type={showPassword ? "text" : "password"}
+            inputMode="numeric"
+            autoComplete="current-password"
+            enterKeyHint="go"
+            placeholder="Seu CPF (apenas números)"
+            className="h-14 w-full rounded-2xl border border-gray-100 bg-gray-50/80 pl-12 pr-12 text-[15px] text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-[#D62828] focus:bg-white focus:ring-4 focus:ring-[#D62828]/10"
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((v) => !v)}
+            aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+            className="absolute right-3 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full text-gray-400 transition-colors hover:bg-[#fbe9e9] hover:text-[#D62828]"
+          >
+            {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+          </button>
+        </div>
+      </div>
+
+      <button
+        type="submit"
+        disabled={loading}
+        className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#D62828] text-[15px] font-bold text-white shadow-[0_18px_35px_-15px_rgba(214,40,40,0.8)] transition-all hover:bg-[#b91f1f] active:scale-[0.98] disabled:opacity-60"
+      >
+        {loading ? <Loader2 className="size-5 animate-spin" /> : <LogIn className="size-5" />}
+        {loading ? "Entrando..." : "Entrar"}
+      </button>
+
+      <div className="pt-1 text-center">
+        <a href="#" className="text-xs font-semibold text-[#D62828] hover:underline">
           Esqueceu a senha? Recuperar acesso
         </a>
       </div>
-
-      <div className="mt-5 flex items-center justify-center gap-2 border-t border-gray-100 pt-4 text-[11px] text-gray-400">
-        <ShieldCheck className="size-3.5" />
-        Ambiente Criptografado e Seguro
-      </div>
-    </div>
+    </form>
   );
 }
