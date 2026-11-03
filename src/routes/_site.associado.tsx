@@ -65,7 +65,11 @@ function Associado() {
           <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#fdf1f1] to-transparent" />
         </div>
 
-        <header className="relative flex items-center justify-between px-5 pt-[max(1rem,env(safe-area-inset-top))]">
+        <div className="relative pt-[max(0.4rem,env(safe-area-inset-top))] text-center text-[9px] font-semibold uppercase tracking-[0.2em] text-gray-300">
+          v{__APP_VERSION__}
+        </div>
+
+        <header className="relative flex items-center justify-between px-5 pt-1">
           <div className="flex items-center gap-2.5">
             <img
               src="/logotipo.jpeg"
@@ -156,7 +160,10 @@ function Associado() {
         </div>
       </aside>
 
-      <main className="hidden flex-1 flex-col items-center justify-center px-5 py-6 sm:px-8 lg:flex lg:p-12">
+      <main className="relative hidden flex-1 flex-col items-center justify-center px-5 py-6 sm:px-8 lg:flex lg:p-12">
+        <span className="absolute right-6 top-5 text-[10px] font-semibold uppercase tracking-[0.2em] text-gray-300">
+          v{__APP_VERSION__}
+        </span>
         <div className="w-full max-w-sm animate-fade-up">
           <div className="flex flex-col items-center text-center">
             <img
@@ -286,12 +293,6 @@ function AssociadoLogin() {
         {loading ? <Loader2 className="size-5 animate-spin" /> : <LogIn className="size-5" />}
         {loading ? "Entrando..." : "Entrar"}
       </button>
-
-      <div className="pt-1 text-center">
-        <a href="#" className="text-xs font-semibold text-[#D62828] hover:underline">
-          Esqueceu a senha? Recuperar acesso
-        </a>
-      </div>
     </form>
   );
 }
