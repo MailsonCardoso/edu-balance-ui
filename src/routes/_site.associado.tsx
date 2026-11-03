@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { LogIn, Mail, Lock, Eye, EyeOff, Loader2, ShieldCheck, CheckCircle2 } from "lucide-react";
+import { UserPlus, LogIn, ArrowRight, CheckCircle, Shield, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import axios from "axios";
 import { loginAssociado } from "@/lib/api/associado";
@@ -56,139 +56,76 @@ function Associado() {
   }, [navigate]);
 
   return (
-    <div className="min-h-[100dvh] bg-[#F4F6F9] lg:flex lg:flex-row">
-      {/* Mobile — experiência de app */}
-      <div className="relative flex min-h-[100dvh] flex-col overflow-hidden bg-white lg:hidden">
-        <div aria-hidden className="pointer-events-none absolute inset-0">
-          <div className="absolute -top-24 left-1/2 size-80 -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(214,40,40,0.14),transparent)]" />
-          <div className="absolute inset-0 opacity-40 [background-image:radial-gradient(circle_at_1px_1px,#f5dddd_1px,transparent_0)] [background-size:22px_22px]" />
-          <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#fdf1f1] to-transparent" />
-        </div>
-
-        <div className="relative pt-[max(0.4rem,env(safe-area-inset-top))] text-center text-[9px] font-semibold uppercase tracking-[0.2em] text-gray-300">
-          v{__APP_VERSION__}
-        </div>
-
-        <header className="relative flex items-center justify-between px-5 pt-1">
-          <div className="flex items-center gap-2.5">
-            <img
-              src="/logotipo.jpeg"
-              alt="Brasão APA CMCB XII"
-              className="size-9 rounded-full object-cover ring-1 ring-black/5"
-            />
-            <div className="leading-tight">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-gray-800">
-                APA CMCB XII
-              </p>
-              <p className="text-[9px] font-medium text-gray-400">Associação de Pais e Amigos</p>
-            </div>
-          </div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#fbe9e9] px-2.5 py-1 text-[10px] font-semibold text-[#D62828]">
-            <ShieldCheck className="size-3" />
-            Seguro
-          </span>
-        </header>
-
-        <main className="relative flex flex-1 flex-col items-center justify-center px-6 py-6">
-          <img
-            src="/logotipo.jpeg"
-            alt="Brasão APA CMCB XII"
-            className="size-28 rounded-full border-4 border-white object-cover shadow-[0_24px_45px_-18px_rgba(214,40,40,0.55)] ring-1 ring-black/5"
-          />
-          <h1 className="mt-5 text-2xl font-extrabold tracking-tight text-gray-900">
-            Portal do Associado
-          </h1>
-          <p className="mt-1 text-center text-[13px] text-gray-500">
-            Entre com seu e-mail e CPF para continuar
-          </p>
-
-          <div className="mt-6 w-full max-w-sm">
-            <AssociadoLogin />
-          </div>
-        </main>
-
-        <footer className="relative px-6 pb-[max(1.1rem,env(safe-area-inset-bottom))] text-center">
-          <div className="flex items-center justify-center gap-1.5 text-[10px] font-medium text-gray-400">
-            <Lock className="size-3" />
-            Ambiente seguro · dados criptografados
-          </div>
-        </footer>
-      </div>
-
-      {/* Desktop — layout institucional */}
-      <aside className="relative hidden w-[46%] flex-col justify-between overflow-hidden bg-gradient-to-br from-[#8B0000] via-[#B01010] to-[#D62828] p-12 text-white lg:flex">
+    <>
+      <section className="relative bg-[#D62828] py-12 lg:py-16 overflow-hidden">
         <div className="absolute inset-0 opacity-10 [background-image:radial-gradient(circle_at_1px_1px,white_1px,transparent_0)] [background-size:32px_32px]" />
-        <div className="relative">
-          <div className="flex items-center gap-3">
-            <img
-              src="/logotipo.jpeg"
-              alt="APA CMCB XII"
-              className="size-12 rounded-full border-2 border-white/60 bg-white object-cover p-0.5"
-            />
+        <div className="relative container-page text-center">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-white/40 mb-5">
+            v{__APP_VERSION__}
+          </p>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-white/80 text-xs font-medium mb-6">
+            Associados
+          </div>
+          <h1 className="text-3xl lg:text-4xl font-bold text-white">Área do Associado</h1>
+          <p className="mt-3 text-lg text-white/70 max-w-2xl mx-auto">
+            Faça parte da nova APA CMCB XII. Sua contribuição fortalece a educação.
+          </p>
+        </div>
+      </section>
+
+      <section className="py-12 lg:py-16">
+        <div className="container-page">
+          <div className="lg:grid lg:grid-cols-2 lg:gap-12 items-start">
             <div>
-              <p className="text-sm font-semibold leading-tight">APA CMCB XII</p>
-              <p className="text-[11px] text-white/60">Associação de Pais e Amigos</p>
+              <AssociadoLogin />
+            </div>
+            <div className="mt-12 lg:mt-0">
+              <h2 className="text-2xl lg:text-3xl font-bold text-[#D62828] mb-2">Em breve</h2>
+              <p className="text-gray-500 mb-8">Tudo que você vai ter como associado</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {[
+                  {
+                    icon: LogIn,
+                    title: "Painel do Sócio",
+                    desc: "Acesso completo às suas contribuições, benefícios e dados cadastrais.",
+                  },
+                  {
+                    icon: CheckCircle,
+                    title: "Pagamentos",
+                    desc: "Pague mensalidades com facilidade.",
+                  },
+                  { icon: ArrowRight, title: "Histórico", desc: "Todas as suas contribuições." },
+                  {
+                    icon: UserPlus,
+                    title: "Dados cadastrais",
+                    desc: "Mantenha suas informações atualizadas.",
+                  },
+                  { icon: Shield, title: "Benefícios", desc: "Parceiros e vantagens exclusivas." },
+                  { icon: LogIn, title: "Comunidade", desc: "Participe das discussões." },
+                  { icon: Shield, title: "Segurança", desc: "Dados protegidos pela LGPD." },
+                ].map((item) => (
+                  <div
+                    key={item.title}
+                    className="bg-white rounded-xl border border-gray-100 p-5 text-center hover:shadow-md transition-shadow"
+                  >
+                    <div className="size-10 rounded-full bg-[#D62828]/10 mx-auto grid place-items-center">
+                      <item.icon className="size-5 text-[#D62828]" />
+                    </div>
+                    <h3 className="mt-3 font-semibold text-gray-900 text-base">{item.title}</h3>
+                    <p className="text-sm text-gray-500 mt-1">{item.desc}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
-
-          <h1 className="mt-14 max-w-md text-4xl font-bold leading-tight">
-            Acompanhe a vida escolar do seu filho na palma da mão.
-          </h1>
-          <p className="mt-4 max-w-md text-base leading-relaxed text-white/70">
-            Cotas, pagamentos via PIX, histórico e benefícios do sócio em um só lugar.
-          </p>
-
-          <ul className="mt-10 space-y-3 text-sm text-white/80">
-            {[
-              "Pagamento com PIX em 1 toque",
-              "Histórico completo por ano",
-              "Ambiente seguro e criptografado",
-            ].map((item) => (
-              <li key={item} className="flex items-center gap-3">
-                <span className="grid size-6 place-items-center rounded-full bg-white/15">
-                  <CheckCircle2 className="size-3.5" />
-                </span>
-                {item}
-              </li>
-            ))}
-          </ul>
         </div>
-
-        <div className="relative flex items-center gap-2 text-xs text-white/60">
-          <ShieldCheck className="size-4" />
-          Ambiente Criptografado e Seguro
-        </div>
-      </aside>
-
-      <main className="relative hidden flex-1 flex-col items-center justify-center px-5 py-6 sm:px-8 lg:flex lg:p-12">
-        <span className="absolute right-6 top-5 text-[10px] font-semibold uppercase tracking-[0.2em] text-gray-300">
-          v{__APP_VERSION__}
-        </span>
-        <div className="w-full max-w-sm animate-fade-up">
-          <div className="flex flex-col items-center text-center">
-            <img
-              src="/logotipo.jpeg"
-              alt="Brasão APA CMCB XII"
-              className="size-20 rounded-full border-[3px] border-[#D62828] bg-white object-cover p-1 shadow-[0_12px_30px_-12px_rgba(214,40,40,0.55)] lg:size-16"
-            />
-            <h1 className="mt-4 text-2xl font-bold text-gray-900">Portal do Associado</h1>
-            <p className="mt-1 text-sm text-gray-500">
-              Entre para acessar suas cotas e benefícios.
-            </p>
-          </div>
-
-          <div className="mt-6">
-            <AssociadoLogin />
-          </div>
-        </div>
-      </main>
-    </div>
+      </section>
+    </>
   );
 }
 
 function AssociadoLogin() {
   const [loading, setLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
 
@@ -226,73 +163,54 @@ function AssociadoLogin() {
     }
   };
 
-  const onSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    handleLogin();
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter") {
+      handleLogin();
+    }
   };
 
   return (
-    <form onSubmit={onSubmit} className="w-full space-y-3.5">
-      <div className="space-y-1.5">
-        <label
-          htmlFor="associado-email"
-          className="text-[11px] font-semibold uppercase tracking-wide text-gray-500"
-        >
-          Usuário
-        </label>
-        <div className="relative">
-          <Mail className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-[#D62828]/55" />
+    <div className="bg-white rounded-xl border border-gray-100 p-6 sm:p-8">
+      <h2 className="text-lg font-semibold text-[#D62828] mb-6">Entrar</h2>
+      <div className="space-y-4">
+        <div className="space-y-1.5">
+          <label className="text-sm font-medium text-gray-700">Email</label>
           <input
-            id="associado-email"
             ref={emailRef}
             type="email"
-            inputMode="email"
-            autoComplete="email"
-            enterKeyHint="next"
-            placeholder="E-mail ou CPF"
-            className="h-14 w-full rounded-2xl border border-gray-100 bg-gray-50/80 pl-12 pr-4 text-[15px] text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-[#D62828] focus:bg-white focus:ring-4 focus:ring-[#D62828]/10"
+            required
+            onKeyDown={handleKeyDown}
+            placeholder="seu@email.com"
+            className="w-full h-11 px-4 rounded-lg border border-gray-200 text-sm text-gray-900 outline-none focus:border-[#D62828] transition-colors"
           />
         </div>
-      </div>
-
-      <div className="space-y-1.5">
-        <label
-          htmlFor="associado-senha"
-          className="text-[11px] font-semibold uppercase tracking-wide text-gray-500"
-        >
-          Senha
-        </label>
-        <div className="relative">
-          <Lock className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-[#D62828]/55" />
+        <div className="space-y-1.5">
+          <label className="text-sm font-medium text-gray-700">Senha (CPF cadastrado)</label>
           <input
-            id="associado-senha"
             ref={passwordRef}
-            type={showPassword ? "text" : "password"}
-            inputMode="numeric"
-            autoComplete="current-password"
-            enterKeyHint="go"
+            type="password"
+            required
+            onKeyDown={handleKeyDown}
             placeholder="Seu CPF (apenas números)"
-            className="h-14 w-full rounded-2xl border border-gray-100 bg-gray-50/80 pl-12 pr-12 text-[15px] text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-[#D62828] focus:bg-white focus:ring-4 focus:ring-[#D62828]/10"
+            className="w-full h-11 px-4 rounded-lg border border-gray-200 text-sm text-gray-900 outline-none focus:border-[#D62828] transition-colors"
           />
-          <button
-            type="button"
-            onClick={() => setShowPassword((v) => !v)}
-            aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-            className="absolute right-3 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full text-gray-400 transition-colors hover:bg-[#fbe9e9] hover:text-[#D62828]"
-          >
-            {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
-          </button>
         </div>
+        <button
+          type="button"
+          disabled={loading}
+          onClick={handleLogin}
+          className="inline-flex items-center justify-center gap-2 w-full h-11 px-6 rounded-lg bg-[#D62828] text-white font-medium text-sm hover:bg-[#D62828]/90 transition-colors disabled:opacity-50"
+        >
+          {loading ? <Loader2 className="size-4 animate-spin" /> : <LogIn className="size-4" />}
+          {loading ? "Entrando..." : "Entrar"}
+        </button>
       </div>
-
-      <button
-        type="submit"
-        disabled={loading}
-        className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#D62828] text-[15px] font-bold text-white shadow-[0_18px_35px_-15px_rgba(214,40,40,0.8)] transition-all hover:bg-[#b91f1f] active:scale-[0.98] disabled:opacity-60"
-      >
-        {loading ? <Loader2 className="size-5 animate-spin" /> : <LogIn className="size-5" />}
-        {loading ? "Entrando..." : "Entrar"}
-      </button>
-    </form>
+      <div className="mt-6 pt-6 border-t border-gray-100">
+        <p className="text-xs text-gray-400 leading-relaxed text-center">
+          <Shield className="size-3 inline mr-1" />
+          Dados protegidos pela LGPD.
+        </p>
+      </div>
+    </div>
   );
 }

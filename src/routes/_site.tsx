@@ -19,14 +19,6 @@ function SiteLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
-  if (pathname === "/associado") {
-    return (
-      <div className="min-h-[100dvh] bg-[#F4F6F9]">
-        <Outlet />
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen flex flex-col bg-white text-foreground">
       <header className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur border-b border-gray-100">

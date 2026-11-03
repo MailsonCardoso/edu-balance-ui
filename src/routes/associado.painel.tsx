@@ -131,12 +131,12 @@ function PainelAssociado() {
     .join("");
 
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-[#F4F6F9]">
+    <div className="flex min-h-screen flex-col bg-gray-50/50">
       <div className="lg:hidden">
-        <AppHeader nome={associado.nome} status={associado.status} onLogout={handleLogout} />
+        <AppHeader nome={associado.nome} onLogout={handleLogout} />
       </div>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 overflow-x-hidden px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 lg:px-8 lg:pb-10 lg:pt-6">
+      <main className="mx-auto w-full max-w-7xl flex-1 overflow-x-hidden px-4 pb-28 pt-4 sm:px-6 lg:px-8 lg:pb-10 lg:pt-6">
         <div className="grid gap-6 lg:grid-cols-4">
           <aside className="hidden lg:block lg:col-span-1">
             <div className="sticky top-24 space-y-4">
