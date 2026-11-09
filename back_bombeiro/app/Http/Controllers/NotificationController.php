@@ -28,19 +28,23 @@ class NotificationController extends Controller
                 'created_at' => $o->created_at,
             ]);
 
-        $pagamentos = PagamentoTransacao::where('status', 'approved')
-            ->where('created_at', '>', $since)
-            ->with('mensalidade.aluno:id,nome')
-            ->orderBy('created_at', 'desc')
-            ->limit(10)
-            ->get()
-            ->map(fn ($p) => [
-                'id' => 'pagamento_' . $p->id,
-                'type' => 'pagamento',
-                'message' => "Novo pagamento de {$p->mensalidade?->aluno?->nome}",
-                'link' => '/gestao-auditoria',
-                'created_at' => $p->created_at,
-            ]);
+        $pagamentos = collect();
+
+        if ($user->role === 'admin') {
+            $pagamentos = PagamentoTransacao::where('status', 'approved')
+                ->where('created_at', '>', $since)
+                ->with('mensalidade.aluno:id,nome')
+                ->orderBy('created_at', 'desc')
+                ->limit(10)
+                ->get()
+                ->map(fn ($p) => [
+                    'id' => 'pagamento_' . $p->id,
+                    'type' => 'pagamento',
+                    'message' => "Novo pagamento de {$p->mensalidade?->aluno?->nome}",
+                    'link' => '/gestao-auditoria',
+                    'created_at' => $p->created_at,
+                ]);
+        }
 
         $notifications = $ouvidorias
             ->concat($pagamentos)
