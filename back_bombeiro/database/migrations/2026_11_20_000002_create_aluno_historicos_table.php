@@ -10,7 +10,8 @@ return new class extends Migration
     {
         Schema::create('aluno_historicos', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('aluno_id')->constrained('alunos')->cascadeOnDelete();
+            $table->unsignedBigInteger('aluno_id');
+            $table->index('aluno_id');
             $table->string('tipo', 20);
             $table->string('turma_anterior', 50)->nullable();
             $table->string('turma_nova', 50)->nullable();

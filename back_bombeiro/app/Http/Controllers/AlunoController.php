@@ -237,6 +237,7 @@ class AlunoController extends Controller
 
     public function destroy(Aluno $aluno)
     {
+        $aluno->historicos()->delete();
         $aluno->delete();
         return response()->noContent();
     }
