@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Aluno;
 use App\Models\Mensalidade;
+use App\Services\MatriculaService;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
@@ -13,13 +14,14 @@ class GerarMensalidades extends Command
     protected $signature = 'mensalidades:gerar-proximo-mes';
     protected $description = 'Gera mensalidades do proximo mes para todos os alunos ativos';
 
-    public function handle(): int
+    public function handle(MatriculaService $matriculaService): int
     {
         $proximoMes = Carbon::now()->addMonth();
         $mesRef = $proximoMes->format('m/Y');
         $diaVencimento = 10;
 
         $vencimento = $proximoMes->format('Y-m') . sprintf('-%02d', $diaVencimento);
+        $status = $matriculaService->statusParaVencimento(Carbon::parse($vencimento)->startOfDay());
 
         $alunos = Aluno::where('status', 'ativo')
             ->where('valor_mensalidade', '>', 0)
@@ -45,8 +47,9 @@ class GerarMensalidades extends Command
                 'aluno_id' => $aluno->id,
                 'mes_referencia' => $mesRef,
                 'valor' => $aluno->valor_mensalidade,
+                'valor_cobrado' => $aluno->valor_mensalidade,
                 'data_vencimento' => $vencimento,
-                'status' => 'pendente',
+                'status' => $status,
             ]);
 
             $criadas++;

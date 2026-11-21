@@ -23,6 +23,17 @@ function alunoFromApi(raw: Record<string, unknown>): Aluno {
   mapped.valorMensalidade = Number(mapped.valorMensalidade) || 0;
   mapped.diaVencimento = Number(mapped.diaVencimento) || 0;
   mapped.situacao = mapped.situacao as "em_dia" | "em_atraso" | "inadimplente";
+
+  if (Array.isArray(raw.historicos)) {
+    mapped.historicoTurmas = (raw.historicos as Record<string, unknown>[])
+      .map((historico) => ({
+        turma: String(historico.turma_nova ?? ""),
+        anoLetivo: historico.ano_letivo_novo ? String(historico.ano_letivo_novo) : undefined,
+      }))
+      .filter((historico) => historico.turma);
+    delete mapped.historicos;
+  }
+
   return mapped as unknown as Aluno;
 }
 
@@ -52,6 +63,40 @@ export async function createAluno(aluno: Partial<Aluno>): Promise<Aluno> {
 export async function updateAluno(id: string, aluno: Partial<Aluno>): Promise<Aluno> {
   const { data } = await api.put(`/alunos/${id}`, alunoToApi(aluno));
   return alunoFromApi(data as Record<string, unknown>);
+}
+
+export interface RematriculaPayload {
+  turma: string;
+  anoLetivo: string;
+  valorMensalidade: number;
+  diaVencimento?: number;
+}
+
+export interface RematriculaResultado {
+  aluno: Aluno;
+  canceladas: number;
+  cotaRematricula: { id: string; mesReferencia: string } | null;
+  message: string;
+}
+
+export async function rematricularAluno(
+  id: string,
+  payload: RematriculaPayload,
+): Promise<RematriculaResultado> {
+  const { data } = await api.post(
+    `/alunos/${id}/rematricular`,
+    alunoToApi(payload as unknown as Record<string, unknown>),
+  );
+  const cota = data.cota_rematricula as Record<string, unknown> | null;
+
+  return {
+    aluno: alunoFromApi(data.aluno as Record<string, unknown>),
+    canceladas: Number(data.canceladas) || 0,
+    cotaRematricula: cota
+      ? { id: String(cota.id), mesReferencia: String(cota.mes_referencia) }
+      : null,
+    message: String(data.message ?? "Rematrícula registrada."),
+  };
 }
 
 export async function checkCpfExists(cpf: string, ignoreId?: string): Promise<boolean> {

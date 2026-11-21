@@ -3,16 +3,19 @@
 namespace App\Http\Controllers;
 
 use App\Models\Aluno;
+use App\Models\AlunoHistorico;
 use App\Models\Associado;
-use App\Models\Mensalidade;
+use App\Services\MatriculaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Log;
 
 class AlunoController extends Controller
 {
+    public function __construct(
+        private readonly MatriculaService $matriculaService,
+    ) {}
 
     public function checkCpf(string $cpf, Request $request): JsonResponse
     {
@@ -25,7 +28,7 @@ class AlunoController extends Controller
 
     public function index()
     {
-        return Aluno::orderBy('created_at', 'desc')->get();
+        return Aluno::with('historicos')->orderBy('created_at', 'desc')->get();
     }
 
     public function store(Request $request)
@@ -58,52 +61,43 @@ class AlunoController extends Controller
         ]);
 
         $aluno = DB::transaction(function () use ($validated) {
-            $aluno = Aluno::create($validated);
-
-            if (($validated['valor_mensalidade'] ?? 0) > 0) {
-                $this->criarMensalidadeInicial($aluno);
+            if (empty($validated['ano_letivo'])) {
+                $validated['ano_letivo'] = (string) now()->year;
             }
+
+            $aluno = Aluno::create($validated);
+            $ano = (int) $aluno->ano_letivo;
+
+            $this->matriculaService->criarCotaMatricula(
+                $aluno,
+                MatriculaService::TIPO_MATRICULA,
+                $ano,
+            );
+
+            AlunoHistorico::create([
+                'aluno_id' => $aluno->id,
+                'tipo' => 'matricula',
+                'turma_nova' => $aluno->turma,
+                'ano_letivo_novo' => (string) $ano,
+                'valor_novo' => $aluno->valor_mensalidade,
+            ]);
 
             return $aluno;
         });
 
         $this->sincronizarAssociado($aluno);
 
-        return $aluno->load('mensalidades');
-    }
-
-    private function criarMensalidadeInicial(Aluno $aluno): void
-    {
-        $agora = now();
-        $dia = $aluno->dia_vencimento ?? 10;
-
-        $mesRef = $agora->format('m/Y');
-
-        $jaExiste = Mensalidade::where('aluno_id', $aluno->id)
-            ->where('mes_referencia', $mesRef)
-            ->exists();
-
-        if ($jaExiste) {
-            return;
-        }
-
-        Mensalidade::create([
-            'aluno_id' => $aluno->id,
-            'mes_referencia' => $mesRef,
-            'valor' => $aluno->valor_mensalidade,
-            'data_vencimento' => $agora->format('Y-m') . sprintf('-%02d', $dia),
-            'status' => 'pendente',
-        ]);
-
-        Log::info('Aluno: Mensalidade inicial criada', [
-            'aluno_id' => $aluno->id,
-            'mes_referencia' => $mesRef,
-        ]);
+        return $aluno->load(['mensalidades', 'historicos']);
     }
 
     public function show(Aluno $aluno)
     {
-        return $aluno->load('mensalidades');
+        return $aluno->load([
+            'historicos',
+            'mensalidades' => fn ($query) => $query
+                ->where('status', '!=', 'cancelada')
+                ->orderBy('data_vencimento', 'desc'),
+        ]);
     }
 
     public function update(Request $request, Aluno $aluno)
@@ -144,18 +138,100 @@ class AlunoController extends Controller
 
     public function extrato(Aluno $aluno): JsonResponse
     {
-        $mensalidades = $aluno->mensalidades()->orderBy('created_at', 'desc')->get();
+        $mensalidades = $aluno->mensalidades()
+            ->where('status', '!=', 'cancelada')
+            ->orderBy('data_vencimento', 'desc')
+            ->get();
 
         $totalPago = $mensalidades->where('status', 'pago')->sum('valor');
         $totalPendente = $mensalidades->whereIn('status', ['pendente', 'atrasado'])->sum('valor');
+        $totalAgendado = $mensalidades->where('status', 'agendada')->sum('valor');
 
         return response()->json([
-            'aluno' => $aluno,
+            'aluno' => $aluno->load('historicos'),
             'mensalidades' => $mensalidades,
             'total_pago' => $totalPago,
             'total_pendente' => $totalPendente,
+            'total_agendado' => $totalAgendado,
             'qtd_pagas' => $mensalidades->where('status', 'pago')->count(),
             'qtd_pendentes' => $mensalidades->whereIn('status', ['pendente', 'atrasado'])->count(),
+            'qtd_agendadas' => $mensalidades->where('status', 'agendada')->count(),
+        ]);
+    }
+
+    public function rematricular(Request $request, Aluno $aluno): JsonResponse
+    {
+        if (preg_match('/^\s*9\s*[º°o]/iu', (string) $aluno->turma)) {
+            return response()->json([
+                'message' => 'Aluno concluinte do 9º Ano (Ensino Fundamental finalizado).',
+            ], 422);
+        }
+
+        $validated = $request->validate([
+            'turma' => 'required|string|max:50',
+            'ano_letivo' => 'required|digits:4',
+            'valor_mensalidade' => 'required|numeric|min:0',
+            'dia_vencimento' => 'nullable|integer|min:1|max:31',
+        ]);
+
+        $novoAno = (int) $validated['ano_letivo'];
+        $anoAtual = (int) ($aluno->ano_letivo ?: now()->year);
+
+        if ($novoAno <= $anoAtual) {
+            return response()->json([
+                'message' => 'O novo ano letivo deve ser posterior ao ano atual.',
+            ], 422);
+        }
+
+        $turmaAnterior = $aluno->turma;
+        $anoAnterior = $aluno->ano_letivo;
+        $valorAnterior = $aluno->valor_mensalidade;
+
+        $resultado = DB::transaction(function () use ($aluno, $validated, $novoAno, $turmaAnterior, $anoAnterior, $valorAnterior) {
+            $canceladas = $this->matriculaService->cancelarPendenciasAnteriores($aluno, $novoAno);
+
+            $aluno->update([
+                'turma' => $validated['turma'],
+                'ano_letivo' => (string) $novoAno,
+                'valor_mensalidade' => $validated['valor_mensalidade'],
+                'dia_vencimento' => $validated['dia_vencimento'] ?? $aluno->dia_vencimento ?? 10,
+                'status' => 'ativo',
+                'situacao' => 'em_dia',
+            ]);
+
+            $cota = $this->matriculaService->criarCotaMatricula(
+                $aluno->refresh(),
+                MatriculaService::TIPO_REMATRICULA,
+                $novoAno,
+            );
+
+            AlunoHistorico::create([
+                'aluno_id' => $aluno->id,
+                'tipo' => 'rematricula',
+                'turma_anterior' => $turmaAnterior,
+                'turma_nova' => $aluno->turma,
+                'ano_letivo_anterior' => $anoAnterior,
+                'ano_letivo_novo' => (string) $novoAno,
+                'valor_anterior' => $valorAnterior,
+                'valor_novo' => $aluno->valor_mensalidade,
+            ]);
+
+            return [
+                'canceladas' => $canceladas,
+                'cota' => $cota,
+            ];
+        });
+
+        return response()->json([
+            'aluno' => $aluno->load([
+                'historicos',
+                'mensalidades' => fn ($query) => $query
+                    ->where('status', '!=', 'cancelada')
+                    ->orderBy('data_vencimento', 'desc'),
+            ]),
+            'canceladas' => $resultado['canceladas'],
+            'cota_rematricula' => $resultado['cota'],
+            'message' => "Rematrícula registrada. Cota de {$resultado['cota']->mes_referencia} gerada.",
         ]);
     }
 

@@ -72,6 +72,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/dashboard/mensalidades', [App\Http\Controllers\DashboardController::class, 'mensalidades']);
     Route::apiResource('alunos', AlunoController::class);
     Route::get('/alunos/{aluno}/extrato', [AlunoController::class, 'extrato']);
+    Route::post('/alunos/{aluno}/rematricular', [AlunoController::class, 'rematricular']);
     Route::post('/mensalidades/gerar-proximo-mes', [MensalidadeController::class, 'gerarProximoMes']);
     Route::post('/mensalidades/sincronizar-fluxo-caixa', [MensalidadeController::class, 'sincronizarFluxoCaixa']);
     Route::post('/mensalidades/{mensalidade}/pagar', [MensalidadeController::class, 'pagar']);

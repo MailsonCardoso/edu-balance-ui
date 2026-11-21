@@ -250,6 +250,7 @@ class AssociadoController extends Controller
 
         $mensalidades = Mensalidade::with('aluno')
             ->whereIn('aluno_id', $alunoIds)
+            ->where('status', '!=', 'cancelada')
             ->orderBy('data_vencimento', 'desc')
             ->get()
             ->map(function ($m) {
@@ -267,6 +268,8 @@ class AssociadoController extends Controller
                     'aluno_nome' => $m->aluno?->nome,
                     'aluno_responsavel' => $m->aluno?->responsavel,
                     'aluno_sexo' => $m->aluno?->sexo,
+                    'aluno_turma' => $m->aluno?->turma,
+                    'aluno_ano_letivo' => $m->aluno?->ano_letivo,
                     'created_at' => $m->created_at->format('d/m/Y H:i'),
                 ];
             });

@@ -636,8 +636,10 @@ function ExtratoFinanceiro({ alunoId }: { alunoId: string }) {
     mensalidades: MensalidadeExtrato[];
     total_pago: number;
     total_pendente: number;
+    total_agendado?: number;
     qtd_pagas: number;
     qtd_pendentes: number;
+    qtd_agendadas?: number;
   } | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -664,7 +666,7 @@ function ExtratoFinanceiro({ alunoId }: { alunoId: string }) {
   return (
     <section className="mt-8">
       <h2 className="text-lg font-semibold mb-4">Extrato financeiro</h2>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-4">
         <div className="bg-card border border-border rounded-xl p-4">
           <p className="text-xs text-muted-foreground uppercase tracking-wide">Total pago</p>
           <p className="text-lg font-semibold mt-1 text-success">{brl(data.total_pago)}</p>
@@ -680,6 +682,10 @@ function ExtratoFinanceiro({ alunoId }: { alunoId: string }) {
         <div className="bg-card border border-border rounded-xl p-4">
           <p className="text-xs text-muted-foreground uppercase tracking-wide">Pendentes</p>
           <p className="text-lg font-semibold mt-1">{data.qtd_pendentes}</p>
+        </div>
+        <div className="bg-card border border-border rounded-xl p-4">
+          <p className="text-xs text-muted-foreground uppercase tracking-wide">Agendado</p>
+          <p className="text-lg font-semibold mt-1 text-info">{brl(data.total_agendado ?? 0)}</p>
         </div>
       </div>
       <div className="bg-card rounded-xl border border-border overflow-hidden">

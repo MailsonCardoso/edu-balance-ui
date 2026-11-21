@@ -29,4 +29,9 @@ class Aluno extends Model
     {
         return $this->hasMany(Mensalidade::class);
     }
+
+    public function historicos(): HasMany
+    {
+        return $this->hasMany(AlunoHistorico::class);
+    }
 }

@@ -31,7 +31,7 @@ class TransparenciaController extends Controller
 
         $totalPago = Mensalidade::where('status', 'pago')->sum('valor');
 
-        $totalMensalidades = Mensalidade::count();
+        $totalMensalidades = Mensalidade::where('status', '!=', 'cancelada')->count();
         $mensalidadesPagas = Mensalidade::where('status', 'pago')->count();
         $mensalidadesPendentes = Mensalidade::where('status', 'pendente')->count();
         $mensalidadesAtrasadas = Mensalidade::where('status', 'atrasado')->count();

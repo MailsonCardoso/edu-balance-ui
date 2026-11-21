@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { GraduationCap, Loader2 } from "lucide-react";
+import { AlertTriangle, GraduationCap, Info, Loader2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -18,8 +18,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { CurrencyInput } from "@/components/shared/CurrencyInput";
-import { updateAluno } from "@/lib/api/alunos";
-import { turmas } from "@/lib/mock-data";
+import { rematricularAluno } from "@/lib/api/alunos";
+import { calcularProximaTurma, turmas } from "@/lib/mock-data";
 import type { Aluno } from "@/lib/mock-data";
 import { toast } from "sonner";
 
@@ -37,34 +37,44 @@ export function RematriculaModal({ aluno, open, onOpenChange, onSuccess }: Remat
   const [diaVencimento, setDiaVencimento] = useState(10);
   const [saving, setSaving] = useState(false);
 
+  const concluinte = /^\s*9\s*[º°o]/i.test(aluno?.turma ?? "");
+
   useEffect(() => {
     if (!aluno || !open) return;
-    setTurma(aluno.turma || "");
-    setAnoLetivo(aluno.anoLetivo || String(new Date().getFullYear()));
+    const proximaTurma = calcularProximaTurma(aluno.turma);
+    const anoBase = Number(aluno.anoLetivo) || new Date().getFullYear();
+    setTurma(proximaTurma || aluno.turma || "");
+    setAnoLetivo(String(anoBase + 1));
     setValorMensalidade(aluno.valorMensalidade ?? 0);
     setDiaVencimento(aluno.diaVencimento || 10);
   }, [aluno, open]);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!aluno) return;
+    if (!aluno || concluinte) return;
     if (!turma) {
       toast.error("Selecione a nova turma");
+      return;
+    }
+    if (!/^\d{4}$/.test(anoLetivo)) {
+      toast.error("Informe um ano letivo válido");
       return;
     }
 
     setSaving(true);
     try {
-      const updated = await updateAluno(aluno.id, {
-        ...aluno,
+      const resultado = await rematricularAluno(aluno.id, {
         turma,
         anoLetivo,
         valorMensalidade,
         diaVencimento,
-        status: "ativo",
       });
-      toast.success("Rematrícula realizada com sucesso!");
-      onSuccess?.(updated);
+      const anistia =
+        resultado.canceladas > 0
+          ? ` ${resultado.canceladas} cota(s) anterior(es) cancelada(s).`
+          : "";
+      toast.success(`${resultado.message}${anistia}`);
+      onSuccess?.(resultado.aluno);
       onOpenChange(false);
     } catch (err: unknown) {
       const apiErr = err as { response?: { data?: { message?: string } } };
@@ -87,6 +97,21 @@ export function RematriculaModal({ aluno, open, onOpenChange, onSuccess }: Remat
             <strong className="text-foreground">{aluno?.nome}</strong> para o novo ano letivo.
           </DialogDescription>
         </DialogHeader>
+
+        {concluinte ? (
+          <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-3 text-sm text-amber-800">
+            <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+            <span>Aluno concluinte do 9º Ano (Ensino Fundamental finalizado).</span>
+          </div>
+        ) : (
+          <div className="flex items-start gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3 py-3 text-xs text-sky-800">
+            <Info className="mt-0.5 size-4 shrink-0" />
+            <span>
+              As cotas pendentes de anos anteriores serão canceladas (anistia) e não geram dívida. As
+              mensalidades do novo ano são geradas após o pagamento da taxa de rematrícula.
+            </span>
+          </div>
+        )}
 
         <form id="rematricula-form" onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
@@ -162,7 +187,7 @@ export function RematriculaModal({ aluno, open, onOpenChange, onSuccess }: Remat
           <Button
             type="submit"
             form="rematricula-form"
-            disabled={saving}
+            disabled={saving || concluinte}
             className="bg-emerald-600 text-white hover:bg-emerald-700"
           >
             {saving ? (

@@ -65,4 +65,14 @@ class Mensalidade extends Model
     {
         return $this->status === MensalidadeStatus::Pendente->value || $this->status === MensalidadeStatus::Atrasado->value;
     }
+
+    public function isAgendada(): bool
+    {
+        return $this->status === MensalidadeStatus::Agendada->value;
+    }
+
+    public function isCancelada(): bool
+    {
+        return $this->status === MensalidadeStatus::Cancelada->value;
+    }
 }

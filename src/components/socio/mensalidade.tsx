@@ -1,5 +1,14 @@
 import type { LucideIcon } from "lucide-react";
-import { CheckCircle2, Clock, AlertCircle, Loader2, FileText } from "lucide-react";
+import {
+  CheckCircle2,
+  Clock,
+  AlertCircle,
+  Loader2,
+  FileText,
+  CalendarClock,
+  Ban,
+  Lock,
+} from "lucide-react";
 import { type Mensalidade, type OrigemPagamento } from "@/lib/mock-data";
 import { brl } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -11,6 +20,13 @@ const statusConfig: Record<
   pago: { label: "Pago", color: "text-emerald-600", dot: "bg-emerald-500", icon: CheckCircle2 },
   pendente: { label: "Pendente", color: "text-amber-600", dot: "bg-amber-500", icon: Clock },
   atrasado: { label: "Atrasado", color: "text-red-600", dot: "bg-red-500", icon: AlertCircle },
+  agendada: {
+    label: "Agendada",
+    color: "text-sky-600",
+    dot: "bg-sky-500",
+    icon: CalendarClock,
+  },
+  cancelada: { label: "Cancelada", color: "text-gray-500", dot: "bg-gray-400", icon: Ban },
 };
 
 const origemConfig: Record<OrigemPagamento, { label: string; color: string; icon: LucideIcon }> = {
@@ -40,6 +56,17 @@ export function MensalidadeRow({
   const origem = m.origem ? origemConfig[m.origem] : null;
   const OrigemIcon = origem?.icon ?? Clock;
   const aberto = m.status === "pendente" || m.status === "atrasado";
+  const agendada = m.status === "agendada";
+  const cancelada = m.status === "cancelada";
+
+  const vencimentoTexto =
+    m.status === "pago"
+      ? `Pago ${m.dataPagamento}`
+      : agendada
+        ? `Vence ${m.dataVencimento} · libera dia 28`
+        : cancelada
+          ? "Cota cancelada · não cobrada"
+          : `Vence ${m.dataVencimento}`;
 
   return (
     <div className="flex items-center gap-3 px-4 py-3.5 animate-fade-up">
@@ -64,9 +91,7 @@ export function MensalidadeRow({
               {origem.label}
             </span>
           )}
-          <span className="text-[11px] text-gray-400">
-            {m.status === "pago" ? `Pago ${m.dataPagamento}` : `Vence ${m.dataVencimento}`}
-          </span>
+          <span className="text-[11px] text-gray-400">{vencimentoTexto}</span>
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-3">
@@ -85,7 +110,26 @@ export function MensalidadeRow({
             )}
           </button>
         )}
-        {!aberto && (
+        {agendada && (
+          <button
+            disabled
+            className="grid size-9 cursor-not-allowed place-items-center rounded-full bg-sky-50 text-sky-500"
+            aria-label="Cota agendada"
+            title="Disponível para pagamento a partir do dia 28"
+          >
+            <Lock className="size-4" />
+          </button>
+        )}
+        {cancelada && (
+          <span
+            className="grid size-9 place-items-center rounded-full bg-gray-100 text-gray-400"
+            aria-label="Cota cancelada"
+            title="Cota cancelada"
+          >
+            <Ban className="size-4" />
+          </span>
+        )}
+        {!aberto && !agendada && !cancelada && (
           <button
             onClick={() => onRecibo?.(m)}
             className="grid size-9 place-items-center rounded-full bg-emerald-50 text-emerald-600 transition-colors hover:bg-emerald-100 active:scale-90"

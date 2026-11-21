@@ -584,6 +584,8 @@ function Financeiro() {
               <SelectItem value="pago">Pago</SelectItem>
               <SelectItem value="pendente">Pendente</SelectItem>
               <SelectItem value="atrasado">Atrasado</SelectItem>
+              <SelectItem value="agendada">Agendada</SelectItem>
+              <SelectItem value="cancelada">Cancelada</SelectItem>
             </SelectContent>
           </Select>
         </div>

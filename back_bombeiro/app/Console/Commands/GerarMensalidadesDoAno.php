@@ -4,6 +4,8 @@ namespace App\Console\Commands;
 
 use App\Models\Aluno;
 use App\Models\Mensalidade;
+use App\Services\MatriculaService;
+use Carbon\Carbon;
 use Illuminate\Console\Command;
 
 class GerarMensalidadesDoAno extends Command
@@ -11,7 +13,7 @@ class GerarMensalidadesDoAno extends Command
     protected $signature = 'mensalidades:gerar-ano {ano=2026}';
     protected $description = 'Gera as mensalidades de janeiro a dezembro do ano informado para todos os alunos ativos';
 
-    public function handle(): int
+    public function handle(MatriculaService $matriculaService): int
     {
         $ano = (int) $this->argument('ano');
 
@@ -52,14 +54,15 @@ class GerarMensalidadesDoAno extends Command
                 }
 
                 $dia = min($aluno->dia_vencimento ?? 10, $ultimoDia);
+                $vencimento = Carbon::create($ano, $mes, $dia)->startOfDay();
 
                 $rows[] = [
                     'aluno_id' => $aluno->id,
                     'mes_referencia' => $mesRef,
                     'valor' => $aluno->valor_mensalidade,
                     'valor_cobrado' => $aluno->valor_mensalidade,
-                    'data_vencimento' => "{$ano}-{$mm}-" . str_pad((string) $dia, 2, '0', STR_PAD_LEFT),
-                    'status' => 'pendente',
+                    'data_vencimento' => $vencimento->format('Y-m-d'),
+                    'status' => $matriculaService->statusParaVencimento($vencimento),
                     'created_at' => now(),
                     'updated_at' => now(),
                 ];

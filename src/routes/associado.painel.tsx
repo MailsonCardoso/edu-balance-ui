@@ -33,7 +33,7 @@ import {
   consultarStatusPagamento,
 } from "@/lib/api/associado-mensalidades";
 import { enviarManifestacao } from "@/lib/api/ouvidoria";
-import type { Mensalidade } from "@/lib/mock-data";
+import { anoDaReferencia, ordenarCotas, type Mensalidade } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 import { ReciboModal } from "@/components/socio/ReciboModal";
 import {
@@ -220,6 +220,14 @@ function usePixFlow() {
 
   const handlePagar = async (m: Mensalidade) => {
     if (pagandoId) return;
+    if (m.status === "cancelada") {
+      toast.error("Cota cancelada. Procure a secretaria.");
+      return;
+    }
+    if (m.status === "agendada") {
+      toast.error("Esta cota estará disponível para pagamento a partir do dia 28.");
+      return;
+    }
     setPagandoId(m.id);
     try {
       const result = await gerarCobrancaMensalidade(m.id);
@@ -388,12 +396,13 @@ function CotasTab({ onRecibo }: { onRecibo: (m: Mensalidade) => void }) {
     const pendentes = mensalidades.filter((m) => m.status === "pendente");
     const vencidas = mensalidades.filter((m) => m.status === "atrasado");
     const pagas = mensalidades.filter((m) => m.status === "pago");
-    return { pendentes, vencidas, pagas };
+    const agendadas = mensalidades.filter((m) => m.status === "agendada");
+    return { pendentes, vencidas, pagas, agendadas };
   }, [mensalidades]);
 
   const filtered = useMemo(() => {
-    if (filter === "todas") return mensalidades;
-    return mensalidades.filter((m) => m.status === filter);
+    const base = filter === "todas" ? mensalidades : mensalidades.filter((m) => m.status === filter);
+    return ordenarCotas(base);
   }, [mensalidades, filter]);
 
   const temMultiplosAlunos = useMemo(
@@ -412,6 +421,7 @@ function CotasTab({ onRecibo }: { onRecibo: (m: Mensalidade) => void }) {
   const filters = [
     { key: "todas", label: "Todas" },
     { key: "pendente", label: "Pendentes" },
+    { key: "agendada", label: "Agendadas" },
     { key: "pago", label: "Pagas" },
     { key: "atrasado", label: "Vencidas" },
   ];
@@ -514,7 +524,7 @@ function HistoricoTab({ onRecibo }: { onRecibo: (m: Mensalidade) => void }) {
       return parse(b.dataVencimento) - parse(a.dataVencimento);
     });
     for (const m of sorted) {
-      const year = m.dataVencimento.split("/")[2];
+      const year = String(anoDaReferencia(m.mesReferencia) || m.dataVencimento.split("/")[2]);
       if (!groups[year]) groups[year] = [];
       groups[year].push(m);
     }

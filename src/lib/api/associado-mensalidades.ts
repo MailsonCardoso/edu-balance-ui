@@ -15,6 +15,8 @@ export interface AssociadoMensalidade {
   aluno_nome: string | null;
   aluno_responsavel: string | null;
   aluno_sexo: string | null;
+  aluno_turma: string | null;
+  aluno_ano_letivo: string | null;
   created_at: string;
 }
 

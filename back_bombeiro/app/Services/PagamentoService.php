@@ -23,10 +23,19 @@ class PagamentoService
 
     public function __construct(
         private readonly MercadoPagoService $mercadopago,
+        private readonly MatriculaService $matriculaService,
     ) {}
 
     public function gerarCobranca(Mensalidade $mensalidade, string $formaPagamento = 'pix'): PagamentoTransacao
     {
+        if ($mensalidade->isCancelada()) {
+            throw new \RuntimeException('Mensalidade cancelada. Procure a secretaria.');
+        }
+
+        if ($mensalidade->isAgendada()) {
+            throw new \RuntimeException('Esta cota estará disponível para pagamento a partir do dia 28.');
+        }
+
         if ($mensalidade->isPago()) {
             throw new \RuntimeException('Mensalidade já está paga.');
         }
@@ -180,9 +189,12 @@ class PagamentoService
                 $mensalidade->update($dadosAtualizacao);
 
                 if ($mensalidadeStatus?->value === MensalidadeStatus::Pago->value) {
-                    $this->sincronizarMensalidadeNoCaixa(
-                        $mensalidade->refresh()->loadMissing('aluno'),
-                    );
+                    $mensalidadePaga = $mensalidade->refresh()->loadMissing('aluno');
+                    $this->sincronizarMensalidadeNoCaixa($mensalidadePaga);
+
+                    if ($statusAnteriorMensalidade !== MensalidadeStatus::Cancelada->value) {
+                        $this->matriculaService->posPagamento($mensalidadePaga);
+                    }
                 }
             }
 
@@ -212,6 +224,14 @@ class PagamentoService
         ?string $statusAnterior,
         PagamentoTransacao $transacao,
     ): bool {
+        if ($novoStatus !== MensalidadeStatus::Pago
+            && in_array($statusAnterior, [
+                MensalidadeStatus::Cancelada->value,
+                MensalidadeStatus::Agendada->value,
+            ], true)) {
+            return true;
+        }
+
         if ($novoStatus !== MensalidadeStatus::Atrasado) {
             return false;
         }

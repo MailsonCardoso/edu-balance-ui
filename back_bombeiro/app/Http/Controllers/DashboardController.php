@@ -122,6 +122,7 @@ class DashboardController extends Controller
             ->selectRaw("DAY(data_vencimento) as dia, status, COUNT(*) as qtd")
             ->whereYear('data_vencimento', $hoje->year)
             ->whereMonth('data_vencimento', $hoje->month)
+            ->whereIn('status', ['pago', 'pendente', 'atrasado'])
             ->groupByRaw('DAY(data_vencimento), status')
             ->get()
             ->groupBy('dia');
@@ -156,7 +157,7 @@ class DashboardController extends Controller
             ->map(fn ($item) => ['ano' => (string) $item->ano, 'receita' => (float) $item->receita])
             ->all();
 
-        $totalPendenteValor = Mensalidade::where('status', '!=', 'pago')->sum('valor');
+        $totalPendenteValor = Mensalidade::whereIn('status', ['pendente', 'atrasado'])->sum('valor');
         $alunosAtivos = Aluno::where('status', 'ativo')->count();
         $ticketMedio = $alunosAtivos > 0 ? $totalPendenteValor / $alunosAtivos : 0;
 

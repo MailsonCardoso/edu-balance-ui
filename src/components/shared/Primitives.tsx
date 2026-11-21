@@ -66,6 +66,9 @@ export function StatusBadge({ status }: { status: string }) {
   const map: Record<string, string> = {
     pago: "bg-success/15 text-success border-success/30",
     pendente: "bg-warning/15 text-warning border-warning/30",
+    atrasado: "bg-destructive/15 text-destructive border-destructive/30",
+    agendada: "bg-info/15 text-info border-info/30",
+    cancelada: "bg-muted text-muted-foreground border-border",
     em_atraso: "bg-warning/15 text-warning border-warning/30",
     vencido: "bg-destructive/15 text-destructive border-destructive/30",
     parcial: "bg-info/15 text-info border-info/30",

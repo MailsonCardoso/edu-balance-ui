@@ -9,6 +9,7 @@ use App\Models\Mensalidade;
 use App\Models\MonthlyClosure;
 use App\Models\PagamentoTransacao;
 use App\Models\Transaction;
+use App\Services\MatriculaService;
 use App\Services\PagamentoService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -19,6 +20,7 @@ class MensalidadeController extends Controller
 {
     public function __construct(
         private readonly PagamentoService $pagamentoService,
+        private readonly MatriculaService $matriculaService,
     ) {}
 
     public function index(Request $request)
@@ -27,6 +29,8 @@ class MensalidadeController extends Controller
 
         if ($request->filled('status') && $request->status !== 'all') {
             $query->where('status', $request->status);
+        } else {
+            $query->where('status', '!=', 'cancelada');
         }
 
         if ($request->filled('mes')) {
@@ -62,11 +66,11 @@ class MensalidadeController extends Controller
     {
         $validated = $request->validate([
             'aluno_id' => 'required|exists:alunos,id',
-            'mes_referencia' => 'required|string|max:7',
+            'mes_referencia' => 'required|string|max:20',
             'valor' => 'required|numeric|min:0',
             'data_vencimento' => 'required|date',
             'data_pagamento' => 'nullable|date',
-            'status' => 'required|in:pendente,pago,atrasado',
+            'status' => 'required|in:pendente,pago,atrasado,agendada,cancelada',
             'forma_pagamento' => 'nullable|in:pix,debito,credito',
             'origem' => 'nullable|in:mercadopago,caixa,admin,pix_manual,dinheiro,transferencia',
         ]);
@@ -95,11 +99,11 @@ class MensalidadeController extends Controller
     {
         $validated = $request->validate([
             'aluno_id' => 'sometimes|exists:alunos,id',
-            'mes_referencia' => 'sometimes|string|max:7',
+            'mes_referencia' => 'sometimes|string|max:20',
             'valor' => 'sometimes|numeric|min:0',
             'data_vencimento' => 'sometimes|date',
             'data_pagamento' => 'nullable|date',
-            'status' => 'sometimes|in:pendente,pago,atrasado',
+            'status' => 'sometimes|in:pendente,pago,atrasado,agendada,cancelada',
             'forma_pagamento' => 'nullable|in:pix,debito,credito',
             'origem' => 'nullable|in:mercadopago,caixa,admin,pix_manual,dinheiro,transferencia',
         ]);
@@ -123,7 +127,10 @@ class MensalidadeController extends Controller
         }
 
         [$mm, $yyyy] = explode('/', $mes);
-        $vencimento = sprintf('%d-%02d-%02d', $yyyy, $mm, $diaVencimento);
+        $ultimoDia = Carbon::create((int) $yyyy, (int) $mm, 1)->daysInMonth;
+        $diaVencimento = min($diaVencimento, $ultimoDia);
+        $vencimento = Carbon::create((int) $yyyy, (int) $mm, $diaVencimento)->startOfDay();
+        $status = $this->matriculaService->statusParaVencimento($vencimento);
 
         $alunos = Aluno::where('status', 'ativo')
             ->where('valor_mensalidade', '>', 0)
@@ -145,8 +152,8 @@ class MensalidadeController extends Controller
                 'mes_referencia' => $mes,
                 'valor' => $aluno->valor_mensalidade,
                 'valor_cobrado' => $aluno->valor_mensalidade,
-                'data_vencimento' => $vencimento,
-                'status' => 'pendente',
+                'data_vencimento' => $vencimento->format('Y-m-d'),
+                'status' => $status,
             ]);
 
             $criadas++;
@@ -163,6 +170,8 @@ class MensalidadeController extends Controller
         if ($mensalidade->isPago()) {
             return response()->json(['message' => 'Mensalidade já está paga.'], 409);
         }
+
+        $statusAnterior = $mensalidade->status;
 
         $validated = $request->validate([
             'forma_pagamento' => 'nullable|in:pix,debito,credito',
@@ -182,7 +191,7 @@ class MensalidadeController extends Controller
             ], 422);
         }
 
-        DB::transaction(function () use ($mensalidade, $validated, $dataPagamento) {
+        DB::transaction(function () use ($mensalidade, $validated, $dataPagamento, $statusAnterior) {
             $mensalidade->update([
                 'status' => MensalidadeStatus::Pago->value,
                 'data_pagamento' => $dataPagamento,
@@ -191,8 +200,12 @@ class MensalidadeController extends Controller
                 'valor_cobrado' => $mensalidade->valor_cobrado ?? $mensalidade->valor,
             ]);
 
-            $mensalidade->fresh()->loadMissing('aluno');
-            $this->pagamentoService->sincronizarMensalidadeNoCaixa($mensalidade);
+            $mensalidadePaga = $mensalidade->fresh()->loadMissing('aluno');
+            $this->pagamentoService->sincronizarMensalidadeNoCaixa($mensalidadePaga);
+
+            if ($statusAnterior !== MensalidadeStatus::Cancelada->value) {
+                $this->matriculaService->posPagamento($mensalidadePaga);
+            }
 
             $pagamento = PagamentoTransacao::where('mensalidade_id', $mensalidade->id)
                 ->orderByDesc('id')
