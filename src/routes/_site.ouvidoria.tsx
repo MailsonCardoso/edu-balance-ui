@@ -25,6 +25,7 @@ import { toast } from "sonner";
 import {
   enviarManifestacao,
   acompanharProtocolo,
+  atualizarStatus,
   type AcompanharResponse,
 } from "@/lib/api/ouvidoria";
 
@@ -497,6 +498,42 @@ function Ouvidoria() {
                   <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
                     {resultado.descricao}
                   </p>
+                </div>
+              )}
+
+              {resultado.status === "respondido" && (
+                <div className="p-4 bg-green-50 border border-green-200 rounded-lg mt-4">
+                  <h3 className="text-xs text-green-600 uppercase tracking-wider font-medium mb-2 flex items-center gap-2">
+                    <MessageSquare className="size-3" />
+                    Sua resposta
+                  </h3>
+                  <form className="space-y-2" onSubmit={(e) => {
+                    e.preventDefault();
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    const resposta = data.get("resposta") as string;
+    if (resposta.trim()) {
+      const protocolo = resultado.protocolo;
+      atualizarStatus(resultado.id!, { status: "respondido", descricao: resposta.trim() });
+      setError("Sua resposta foi enviada ao administrador.");
+    }
+  }}>
+                    <textarea
+                      name="resposta"
+                      rows={3}
+                      className="w-full px-3 py-2 rounded-md border border-gray-200 text-sm outline-none focus:border-[#D62828] transition-colors resize-none"
+                      placeholder="Sua resposta sobre a manifestação..."
+                      required
+                      minLength={5}
+                    />
+                    <button
+                      type="submit"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#D62828] text-white font-medium text-sm hover:bg-[#D62828]/90 transition-colors"
+                    >
+                      <Send className="size-4" />
+                      Enviar
+                    </button>
+                  </form>
                 </div>
               )}
             </div>

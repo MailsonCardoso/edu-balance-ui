@@ -91,7 +91,7 @@ function GestaoOuvidoria() {
       descricao,
     }: {
       id: number;
-      status: "em_andamento" | "respondido";
+      status: "pendente" | "em_andamento" | "respondido" | "finalizado";
       descricao?: string;
     }) => atualizarStatus(id, { status, descricao }),
     onSuccess: () => {
@@ -257,13 +257,29 @@ function GestaoOuvidoria() {
                                 <Play className="size-4" />
                               </button>
                             )}
-                            {item.status === "em_andamento" && (
+{item.status === "em_andamento" && (
                               <button
                                 onClick={() => setSheetItem(item)}
                                 className="p-1.5 rounded hover:bg-emerald-50 text-emerald-600"
-                                title="Registrar Resposta"
+                                title="Registrar Respuesta"
                               >
                                 <Send className="size-4" />
+                              </button>
+                            )}
+                            {item.status === "respondido" && (
+                              <button
+                                onClick={() =>
+                                  mutation.mutate({
+                                    id: item.id,
+                                    status: "finalizado",
+                                  })
+                                }
+                                disabled={mutation.isPending}
+                                className="p-1.5 rounded hover:bg-green-500 text-green-600 disabled:opacity-50"
+                                title="Finalizar processo"
+                              >
+                                <CheckCircle className="size-4" />
+                                <span>Finalizar</span>
                               </button>
                             )}
                             <button
@@ -322,6 +338,9 @@ function GestaoOuvidoria() {
         }
         onResponder={(id, descricao) =>
           mutation.mutate({ id, status: "respondido", descricao })
+        }
+        onFinalizar={(id) =>
+          mutation.mutate({ id, status: "finalizado" })
         }
         isPending={mutation.isPending}
       />

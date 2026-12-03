@@ -64,6 +64,7 @@ export function OuvidoriaSheet({
   item,
   onStartAtendimento,
   onResponder,
+  onFinalizar,
   isPending,
 }: {
   open: boolean;
@@ -71,6 +72,7 @@ export function OuvidoriaSheet({
   item: OuvidoriaListItem | null;
   onStartAtendimento: (id: number, descricao?: string) => void;
   onResponder: (id: number, descricao: string) => void;
+  onFinalizar: (id: number) => void;
   isPending: boolean;
 }) {
   const [descricao, setDescricao] = useState("");
@@ -200,6 +202,56 @@ export function OuvidoriaSheet({
                 {item.descricao}
               </p>
             </section>
+          )}
+
+          {item.status === "respondido" && (
+            <section className="bg-muted/30 rounded-lg p-4 space-y-3">
+              <h4 className="text-xs text-green-600 uppercase tracking-wider font-medium mb-2 flex items-center gap-2">
+                <span className="size-1.5 rounded-full bg-green-500 inline-block" />
+                Sua resposta
+              </h4>
+              <form className="space-y-2" onSubmit={(e) => {
+                e.preventDefault();
+                const form = e.currentTarget;
+                const data = new FormData(form);
+                const resposta = data.get("resposta") as string;
+                if (resposta.trim()) {
+                  setDescricao(resposta.trim());
+                  onResponder(item.id, resposta.trim());
+                  handleOpenChange(false);
+                }
+              }}>
+                <textarea
+                  name="resposta"
+                  rows={3}
+                  className="w-full px-3 py-2 rounded-md border border-gray-200 text-sm outline-none focus:border-primary resize-none"
+                  placeholder="Sua resposta sobre a manifestação..."
+                  required
+                  minLength={5}
+                />
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-white font-medium text-sm hover:bg-primary/90 transition-colors"
+                >
+                  <Send className="size-4" />
+                  Enviar
+                </button>
+              </form>
+            </section>
+          )}
+
+          {item.status === "respondido" && action === "view" && (
+            <div className="pt-2">
+              <Button
+                onClick={() => {
+                  onFinalizar(item.id);
+                  handleOpenChange(false);
+                }}
+                className="w-full text-red-500"
+              >
+                <CheckCircle className="size-4" /> Finalizar processo
+              </Button>
+            </div>
           )}
 
           {item.status === "pendente" && action === "view" && (

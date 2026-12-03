@@ -57,7 +57,7 @@ export async function acompanharProtocolo(
 }
 
 export interface AtualizarStatusPayload {
-  status: "pendente" | "em_andamento" | "respondido";
+  status: "pendente" | "em_andamento" | "respondido" | "finalizado";
   descricao?: string;
 }
 
