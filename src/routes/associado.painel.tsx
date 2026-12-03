@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, useMemo } from "react";
 import axios from "axios";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 import {
   User,
   CreditCard,
@@ -67,6 +68,7 @@ function PainelAssociado() {
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState("painel");
   const [reciboMensalidade, setReciboMensalidade] = useState<Mensalidade | null>(null);
+  const [mostrandoModalPagamento, setMostrandoModalPagamento] = useState(false);
 
   useEffect(() => {
     const stored = localStorage.getItem("associado_data");
@@ -205,6 +207,39 @@ function PainelAssociado() {
       {reciboMensalidade && (
         <ReciboModal mensalidade={reciboMensalidade} onClose={() => setReciboMensalidade(null)} />
       )}
+
+      {mostrandoModalPagamento && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-3xl p-8 max-w-sm w-full border border-gray-200 border-2 border-brand/30">
+            <Dialog>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Pagamento temporariamente indisponível</DialogTitle>
+                </DialogHeader>
+                <DialogDescription>
+                  <p className="text-sm text-gray-600 mb-4 line-height-relaxed">Queridos pais e responsáveis,</p>
+                  <p className="text-sm text-gray-600 mb-4 line-height-relaxed">Pedimos, por gentileza, que aguardem até a próxima semana para realizar o pagamento da cota.</p>
+                  <p className="text-sm text-gray-600 mb-4 line-height-relaxed">Estamos realizando alguns ajustes internos no processo de recebimento e, por esse motivo, a opção de pagamento ficará temporariamente indisponível.</p>
+                  <p className="text-sm text-gray-600 mb-6 line-height-relaxed">Retomaremos os recebimentos na segunda-feira, dia 14/12.</p>
+                  <p className="text-sm text-gray-600 mb-6 line-height-relaxed">Agradecemos muito a compreensão e a colaboração de todos! ❤️</p>
+                </DialogDescription>
+                <DialogFooter>
+                  <button
+                    onClick={() => setMostrandoModalPagamento(false)}
+                    className="w-full rounded-2xl bg-brand text-white text-sm font-medium transition-colors hover:brightness-110 active:scale-[0.99]"
+                  >
+                    Entendi
+                  </button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </div>
+        </div>
+      )}
+
+      {reciboMensalidade && (
+        <ReciboModal mensalidade={reciboMensalidade} onClose={() => setReciboMensalidade(null)} />
+      )}
     </div>
   );
 }
@@ -228,26 +263,7 @@ function usePixFlow() {
       toast.error("Esta cota estará disponível para pagamento a partir do dia 28.");
       return;
     }
-    setPagandoId(m.id);
-    try {
-      const result = await gerarCobrancaMensalidade(m.id);
-      if (result.success && result.data?.pix_qr_code_base64) {
-        setPix({
-          qrCode: result.data.pix_qr_code,
-          qrCodeBase64: result.data.pix_qr_code_base64,
-          mensalidadeId: m.id,
-          status: "waiting",
-        });
-      } else if (result.success && result.data?.payment_url) {
-        window.location.href = result.data.payment_url;
-      } else {
-        toast.error(result.message || "Erro ao gerar cobrança");
-      }
-    } catch {
-      toast.error("Erro ao conectar com Mercado Pago");
-    } finally {
-      setPagandoId(null);
-    }
+    setMostrandoModalPagamento(true);
   };
 
   const fecharPix = () => {
