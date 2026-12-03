@@ -15,6 +15,7 @@ import {
   MessageCircle,
   Save,
   X,
+  CheckCircle,
 } from "lucide-react";
 import type { OuvidoriaListItem } from "@/lib/api/ouvidoria";
 
@@ -52,6 +53,11 @@ const statusConfig: Record<
     icon: Send,
     color: "text-emerald-600 bg-emerald-50",
     label: "Respondido",
+  },
+  finalizado: {
+    icon: CheckCircle,
+    color: "text-gray-600 bg-gray-100",
+    label: "Finalizado",
   },
 };
 

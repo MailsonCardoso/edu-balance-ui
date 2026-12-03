@@ -48,7 +48,7 @@ class OuvidoriaController extends Controller
     public function update(Request $request, Ouvidoria $ouvidoria): JsonResponse
     {
         $validated = $request->validate([
-            'status' => 'sometimes|in:pendente,em_andamento,respondido',
+            'status' => 'sometimes|in:pendente,em_andamento,respondido,finalizado',
             'descricao' => 'sometimes|nullable|string',
         ]);
 

@@ -71,6 +71,12 @@ const statusConfig: Record<
     label: "Respondido",
     description: "Sua manifestação foi respondida.",
   },
+  finalizado: {
+    icon: CheckCircle,
+    color: "text-gray-600 bg-gray-100",
+    label: "Finalizado",
+    description: "Sua manifestação foi finalizada.",
+  },
 };
 
 function Ouvidoria() {

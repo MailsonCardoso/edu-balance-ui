@@ -56,18 +56,21 @@ const statusIcon: Record<string, typeof Clock> = {
   pendente: Clock,
   em_andamento: Play,
   respondido: CheckCircle,
+  finalizado: CheckCircle,
 };
 
 const statusColor: Record<string, string> = {
   pendente: "text-amber-600 bg-amber-50",
   em_andamento: "text-blue-600 bg-blue-50",
   respondido: "text-emerald-600 bg-emerald-50",
+  finalizado: "text-gray-600 bg-gray-100",
 };
 
 const statusLabel: Record<string, string> = {
   pendente: "Pendente",
   em_andamento: "Em Andamento",
   respondido: "Respondido",
+  finalizado: "Finalizado",
 };
 
 function GestaoOuvidoria() {
@@ -164,6 +167,7 @@ function GestaoOuvidoria() {
             <option value="pendente">Pendente</option>
             <option value="em_andamento">Em Andamento</option>
             <option value="respondido">Respondido</option>
+            <option value="finalizado">Finalizado</option>
           </select>
         </div>
 
