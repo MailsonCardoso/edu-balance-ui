@@ -1,7 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, useMemo } from "react";
 import axios from "axios";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 import {
   User,
   CreditCard,
@@ -68,7 +67,6 @@ function PainelAssociado() {
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState("painel");
   const [reciboMensalidade, setReciboMensalidade] = useState<Mensalidade | null>(null);
-  const [mostrandoModalPagamento, setMostrandoModalPagamento] = useState(false);
 
   useEffect(() => {
     const stored = localStorage.getItem("associado_data");
@@ -207,45 +205,13 @@ function PainelAssociado() {
       {reciboMensalidade && (
         <ReciboModal mensalidade={reciboMensalidade} onClose={() => setReciboMensalidade(null)} />
       )}
-
-      {mostrandoModalPagamento && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-3xl p-8 max-w-sm w-full border border-gray-200 border-2 border-brand/30">
-            <Dialog>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Pagamento temporariamente indisponível</DialogTitle>
-                </DialogHeader>
-                <DialogDescription>
-                  <p className="text-sm text-gray-600 mb-4 line-height-relaxed">Queridos pais e responsáveis,</p>
-                  <p className="text-sm text-gray-600 mb-4 line-height-relaxed">Pedimos, por gentileza, que aguardem até a próxima semana para realizar o pagamento da cota.</p>
-                  <p className="text-sm text-gray-600 mb-4 line-height-relaxed">Estamos realizando alguns ajustes internos no processo de recebimento e, por esse motivo, a opção de pagamento ficará temporariamente indisponível.</p>
-                  <p className="text-sm text-gray-600 mb-6 line-height-relaxed">Retomaremos os recebimentos na segunda-feira, dia 14/12.</p>
-                  <p className="text-sm text-gray-600 mb-6 line-height-relaxed">Agradecemos muito a compreensão e a colaboração de todos! ❤️</p>
-                </DialogDescription>
-                <DialogFooter>
-                  <button
-                    onClick={() => setMostrandoModalPagamento(false)}
-                    className="w-full rounded-2xl bg-brand text-white text-sm font-medium transition-colors hover:brightness-110 active:scale-[0.99]"
-                  >
-                    Entendi
-                  </button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
-          </div>
-        </div>
-      )}
-
-      {reciboMensalidade && (
-        <ReciboModal mensalidade={reciboMensalidade} onClose={() => setReciboMensalidade(null)} />
-      )}
     </div>
   );
 }
 
 function usePixFlow() {
   const [pagandoId, setPagandoId] = useState<string | null>(null);
+  const [mostrandoModalPagamento, setMostrandoModalPagamento] = useState(false);
   const [pix, setPix] = useState<{
     qrCode?: string;
     qrCodeBase64?: string;
@@ -265,6 +231,8 @@ function usePixFlow() {
     }
     setMostrandoModalPagamento(true);
   };
+
+  const fecharModalPagamento = () => setMostrandoModalPagamento(false);
 
   const fecharPix = () => {
     setPix(null);
@@ -289,13 +257,71 @@ function usePixFlow() {
     return () => clearInterval(id);
   }, [pix]);
 
-  return { pagandoId, pix, handlePagar, fecharPix };
+  return {
+    pagandoId,
+    pix,
+    handlePagar,
+    fecharPix,
+    mostrandoModalPagamento,
+    fecharModalPagamento,
+  };
+}
+
+function ModalPagamentoIndisponivel({
+  open,
+  onClose,
+}: {
+  open: boolean;
+  onClose: () => void;
+}) {
+  if (!open) return null;
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-sm rounded-3xl border-2 border-brand/30 bg-white p-6 shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <h2 className="text-lg font-bold text-gray-900">
+          Pagamento temporariamente indisponível
+        </h2>
+        <div className="mt-4 space-y-3 text-sm leading-relaxed text-gray-600">
+          <p>Queridos pais e responsáveis,</p>
+          <p>
+            Pedimos, por gentileza, que aguardem até a próxima semana para realizar o
+            pagamento da cota.
+          </p>
+          <p>
+            Estamos realizando alguns ajustes internos no processo de recebimento e, por
+            esse motivo, a opção de pagamento ficará temporariamente indisponível.
+          </p>
+          <p>Retomaremos os recebimentos na segunda-feira, dia 14/12.</p>
+          <p>Agradecemos muito a compreensão e a colaboração de todos! ❤️</p>
+        </div>
+        <button
+          onClick={onClose}
+          className="mt-6 w-full rounded-2xl bg-brand py-3 text-sm font-semibold text-white transition-colors hover:brightness-110 active:scale-[0.99]"
+        >
+          Entendi
+        </button>
+      </div>
+    </div>
+  );
 }
 
 function PainelTab({ associado }: { associado: AssociadoData }) {
   const [mensalidades, setMensalidades] = useState<Mensalidade[]>([]);
   const [loading, setLoading] = useState(true);
-  const { pagandoId, pix, handlePagar, fecharPix } = usePixFlow();
+  const {
+    pagandoId,
+    pix,
+    handlePagar,
+    fecharPix,
+    mostrandoModalPagamento,
+    fecharModalPagamento,
+  } = usePixFlow();
   setMensalidadesGlobal = setMensalidades;
 
   useEffect(() => {
@@ -390,6 +416,11 @@ function PainelTab({ associado }: { associado: AssociadoData }) {
         qrCode={pix?.qrCode}
         onClose={fecharPix}
       />
+
+      <ModalPagamentoIndisponivel
+        open={mostrandoModalPagamento}
+        onClose={fecharModalPagamento}
+      />
     </div>
   );
 }
@@ -398,7 +429,14 @@ function CotasTab({ onRecibo }: { onRecibo: (m: Mensalidade) => void }) {
   const [mensalidades, setMensalidades] = useState<Mensalidade[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("todas");
-  const { pagandoId, pix, handlePagar, fecharPix } = usePixFlow();
+  const {
+    pagandoId,
+    pix,
+    handlePagar,
+    fecharPix,
+    mostrandoModalPagamento,
+    fecharModalPagamento,
+  } = usePixFlow();
   setMensalidadesGlobal = setMensalidades;
 
   useEffect(() => {
@@ -513,6 +551,11 @@ function CotasTab({ onRecibo }: { onRecibo: (m: Mensalidade) => void }) {
         qrCodeBase64={pix?.qrCodeBase64}
         qrCode={pix?.qrCode}
         onClose={fecharPix}
+      />
+
+      <ModalPagamentoIndisponivel
+        open={mostrandoModalPagamento}
+        onClose={fecharModalPagamento}
       />
     </div>
   );
