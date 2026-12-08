@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\GerarCobrancaRequest;
+use App\Http\Requests\StatusPagamentoRequest;
 use App\Models\Mensalidade;
 use App\Services\MercadoPagoService;
 use App\Services\PagamentoService;
@@ -58,7 +59,7 @@ class CobrancaController extends Controller
         }
     }
 
-    public function status(Mensalidade $mensalidade): JsonResponse
+    public function status(Mensalidade $mensalidade, StatusPagamentoRequest $request): JsonResponse
     {
         $transacao = $mensalidade->ultimaTransacao;
 
