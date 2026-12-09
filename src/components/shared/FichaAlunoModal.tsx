@@ -30,14 +30,8 @@ const printStyles = `
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
     }
-    body > *:not([data-radix-portal]) {
+    #root {
       display: none !important;
-    }
-    [data-radix-portal] {
-      position: static !important;
-      display: block !important;
-      width: 100% !important;
-      height: auto !important;
     }
     [data-radix-dialog-overlay] {
       display: none !important;
