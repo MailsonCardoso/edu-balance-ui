@@ -132,7 +132,7 @@ export function FichaAlunoModal({
                 Corpo de Bombeiros Militar do Maranhão
               </p>
               <h1 className="text-base font-extrabold leading-tight text-slate-900">
-                Colégio Militar 2 de Julho — Unidade XLI Monteiro Lobato
+                Colégio Militar 2 de Julho — CMCB XII
               </h1>
               <p className="text-xs font-semibold text-slate-700">
                 Prontuário Individual e Ficha Cadastral do Aluno
