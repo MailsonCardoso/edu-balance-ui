@@ -129,8 +129,9 @@ export function FichaAlunoModal({
             />
             <div>
               <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                Corpo de Bombeiros Militar do Maranhão
+                Associação de Pais e Amigos das Escolas Militares de Paço do Lumiar
               </p>
+              <p className="text-[10px] font-medium text-slate-500">CNPJ: 70.437.115/0001-23</p>
               <h1 className="text-base font-extrabold leading-tight text-slate-900">
                 Colégio Militar 2 de Julho — CMCB XII
               </h1>
