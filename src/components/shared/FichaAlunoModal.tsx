@@ -38,9 +38,11 @@ const printStyles = `
     }
     [data-radix-dialog-content] {
       position: static !important;
-      top: 0 !important;
-      left: 0 !important;
+      inset: auto !important;
       transform: none !important;
+      translate: none !important;
+      scale: none !important;
+      rotate: none !important;
       width: 100% !important;
       max-width: 100% !important;
       height: auto !important;
