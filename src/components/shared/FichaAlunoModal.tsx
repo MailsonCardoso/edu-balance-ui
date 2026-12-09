@@ -88,11 +88,11 @@ function Info({
 
 function FichaSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="print-avoid-break rounded-2xl border border-border bg-card p-4 sm:p-5">
-      <h3 className="mb-3 text-xs font-extrabold uppercase tracking-wider text-[#D62828]">
+    <section className="print-avoid-break rounded-2xl border border-border bg-card p-4 print:p-3 sm:p-5">
+      <h3 className="mb-3 text-xs font-extrabold uppercase tracking-wider text-[#D62828] print:mb-2">
         {title}
       </h3>
-      <div className="grid grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-x-5 gap-y-3 print:gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
         {children}
       </div>
     </section>
@@ -120,7 +120,7 @@ export function FichaAlunoModal({
           Prontuário individual e ficha cadastral do aluno.
         </DialogDescription>
 
-        <div className="mb-4 hidden items-center justify-between border-b-2 border-slate-800 pb-3 print:flex">
+        <div className="mb-4 hidden items-center justify-between border-b-2 border-slate-800 pb-3 print:mb-3 print:flex">
           <div className="flex items-center gap-3">
             <img
               src="/logotipo.jpeg"
@@ -131,7 +131,6 @@ export function FichaAlunoModal({
               <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
                 Associação de Pais e Amigos das Escolas Militares de Paço do Lumiar
               </p>
-              <p className="text-[10px] font-medium text-slate-500">CNPJ: 70.437.115/0001-23</p>
               <h1 className="text-base font-extrabold leading-tight text-slate-900">
                 Colégio Militar 2 de Julho — CMCB XII
               </h1>
@@ -145,10 +144,11 @@ export function FichaAlunoModal({
               Ano Letivo: <strong>{aluno.anoLetivo || "—"}</strong>
             </p>
             <p>Data de Emissão: {new Date().toLocaleDateString("pt-BR")}</p>
+            <p>CNPJ: 70.437.115/0001-23</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-4 rounded-2xl border border-border bg-gradient-to-r from-[#D62828]/10 via-transparent to-transparent p-4">
+        <div className="flex items-center gap-4 rounded-2xl border border-border bg-gradient-to-r from-[#D62828]/10 via-transparent to-transparent p-4 print:p-3">
           <AlunoAvatar
             foto={aluno.fotoUrl || aluno.foto}
             nome={aluno.nome}
@@ -167,7 +167,7 @@ export function FichaAlunoModal({
           </div>
         </div>
 
-        <div className="mt-4 space-y-3">
+        <div className="mt-4 space-y-3 print:mt-3 print:space-y-2">
           <FichaSection title="1. Dados do Aluno">
             <Info label="CPF" value={aluno.cpf ? maskCPF(aluno.cpf) : undefined} />
             <Info
